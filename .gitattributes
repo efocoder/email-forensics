@@ -1,0 +1,15 @@
+* text=auto eol=lf
+*.eml -text
+*.headers -text
+*.mbox -text
+*.emlx -text
+/target/
+/.cargo-home/
+/dist/
+/runtime/
+.env
+.env.*
+*.log
+*.db
+*.sqlite
+*.sqlite3

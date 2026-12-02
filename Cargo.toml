@@ -1,0 +1,36 @@
+[package]
+name = "email-forensics-lsp"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+authors = ["efocoder"]
+description = "Shared offline email examination engine and Zed language server"
+repository = "https://github.com/efocoder/email-forensics"
+
+[workspace]
+members = ["crates/core", "crates/email-forensics-server"]
+resolver = "3"
+
+[[bin]]
+name = "email-forensics-lsp"
+path = "src/main.rs"
+
+[[bench]]
+name = "performance"
+path = "benches/performance.rs"
+harness = false
+
+[dependencies]
+email-forensics-core = {path = "crates/core"}
+base64 = "=0.22.1"
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.151"
+sha2 = "=0.10.9"
+libc = "=0.2.191"
+uuid = { version = "=1.29.1", features = ["v4"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

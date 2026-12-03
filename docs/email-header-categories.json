@@ -1,0 +1,11 @@
+{
+  "sender": ["From", "Sender", "Reply-To", "Return-Path", "Resent-From", "Resent-Sender", "Resent-Reply-To"],
+  "recipient": ["To", "Cc", "Bcc", "Delivered-To", "Envelope-To", "X-Original-To", "X-Envelope-To", "Resent-To", "Resent-Cc", "Resent-Bcc"],
+  "routing": ["Received", "X-Received", "X-Originating-IP", "X-Sender-IP", "X-Forwarded-For", "X-Forwarded-To", "X-Client-IP", "X-Original-Sender", "X-Envelope-From"],
+  "authentication": ["Authentication-Results", "Authentication-Results-Original", "Received-SPF", "DKIM-Signature", "ARC-Authentication-Results", "ARC-Message-Signature", "ARC-Seal"],
+  "identification": ["Message-ID", "Subject", "Date", "In-Reply-To", "References", "Resent-Message-ID", "Resent-Date", "Thread-Index", "Thread-Topic"],
+  "mime": ["MIME-Version", "Content-Type", "Content-Disposition", "Content-Transfer-Encoding", "Content-ID", "Content-Description", "Content-Language", "Content-Location"],
+  "security": ["X-Spam-Status", "X-Spam-Flag", "X-Spam-Level", "X-Spam-Score", "X-Spam-Report", "X-Virus-Scanned", "X-Antivirus", "X-Microsoft-Antispam", "X-Forefront-Antispam-Report"],
+  "client": ["X-Mailer", "User-Agent", "X-MimeOLE", "X-MS-Exchange-Organization-AuthAs", "X-MS-Exchange-Organization-SCL", "X-Google-Smtp-Source"],
+  "list": ["List-ID", "List-Unsubscribe", "List-Unsubscribe-Post", "List-Subscribe", "List-Post", "List-Help", "List-Archive", "Precedence", "Auto-Submitted", "Feedback-ID", "Disposition-Notification-To"]
+}

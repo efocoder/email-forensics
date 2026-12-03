@@ -1,0 +1,7 @@
+# Financial instruction analysis
+
+English patterns identify a payment action only when a financial-context term is also present in the same segment. Invoice-like references use `INV`/`INVOICE`, an explicit `-`, `:`, or `#` separator, and a bounded identifier shape; a plain occurrence of “invoice” is not a reference. Destination candidates include bounded alphanumeric tokens, IBAN-shaped strings, and phone-like values following an explicit destination cue such as `to`, `account`, or `IBAN`. These format observations are unvalidated strings. A payment destination candidate is emitted only in payment-request context and is not account validation. Currency amounts are extracted only with a supported symbol or ISO-like currency code; values are not converted and ambiguous symbols are not assigned a country.
+
+EF-0012 requires a reported payment change statement, a payment request and a destination. It supports an explicit same-paragraph body change or a message subject reporting changed payment details associated with a body payment request and destination. It does not establish prior instructions, ownership or fraud. EF-0013 requires a financial request and a targeted verification-avoidance instruction in the same MIME paragraph. Both findings retain all participant excerpts and references and recommend independent procedural verification.
+
+Invoice references and destinations are synthetic/contextual candidates, not verified invoice IDs or account data. Sensitive values are not written to diagnostic logs.

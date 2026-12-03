@@ -167,6 +167,7 @@ pub fn application_with_editor(
             "/evidence/{id}/attachments/{attachment}/extract",
             post(api::extract),
         )
+        .route("/evidence/{id}/analysis", post(api::analysis))
         .route("/evidence/{id}/analyse", post(api::analyse))
         .route("/evidence/{id}/{view}", get(api::view))
         .route("/evidence-references/{id}", get(api::resolve))

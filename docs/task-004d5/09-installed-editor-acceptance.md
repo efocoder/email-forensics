@@ -1,0 +1,7 @@
+# Installed-editor acceptance
+
+Microsoft VS Code CLI 1.148.0 is present. The final VSIX installed successfully into an isolated temporary `--user-data-dir` and `--extensions-dir`; `--list-extensions --show-versions` reported `efocoder.email-forensics@0.1.0`.
+
+Attempting to open the fixture through the isolated CLI profile first failed in the restricted process with `uv_interface_addresses returned Unknown system error 1`. An escalated isolated launch created VS Code logs but did not provide an inspectable GUI session or extension custom-editor acceptance evidence in this environment. VS Code also initialized its existing shared application storage under the home directory despite the separate profile path; no settings file was intentionally edited, and this shared-storage side effect is disclosed. No user profile was replaced. VSCodium and Code - OSS commands were not available.
+
+Thus VSIX installation is verified, but the following GUI checks remain unverified: automatic custom-editor opening, embedded workspace, native source opening/highlighting, runtime lifecycle in the editor, Body/Raw contributor selection, themes, simultaneous messages, and secure attachment export. Browser screenshots are not editor acceptance evidence. Manual checklist: install the task VSIX in a disposable profile, open `operation-false-invoice-highlighting.eml`, repeat the D.5 URL and EF-0013 Body/Raw steps, inspect themes and two simultaneous EMLs, then verify evidence hashes and runtime shutdown.

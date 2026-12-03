@@ -6,10 +6,25 @@ use axum::{
 };
 use base64::{Engine, engine::general_purpose::STANDARD};
 use email_forensics::{
+    analysis::{AnalysisReport, ForensicFinding},
     evidence::{EvidenceReference, Location},
     investigation::Metadata,
 };
 use std::time::Duration;
+
+fn validate_supported_name(name: &str) -> Result<()> {
+    let lower = name.to_ascii_lowercase();
+    if [".msg", ".pst", ".ost", ".mht", ".mhtml"]
+        .iter()
+        .any(|extension| lower.ends_with(extension))
+    {
+        return Err(Error(
+            StatusCode::UNSUPPORTED_MEDIA_TYPE,
+            "This filename identifies an unsupported Outlook binary or MHTML container. The evidence was not parsed.",
+        ));
+    }
+    Ok(())
+}
 
 #[derive(Serialize)]
 pub(super) struct Health {
@@ -136,6 +151,7 @@ pub(super) async fn editor_evidence(
             StatusCode::BAD_REQUEST,
             "Invalid UTF-8 filename in X-Evidence-Name.",
         ))?;
+    validate_supported_name(&name)?;
     let permit = app.imports.clone().try_acquire_owned().map_err(|_| FULL)?;
     let bytes = tokio::time::timeout(Duration::from_secs(15), to_bytes(body, MAX_BYTES))
         .await
@@ -252,6 +268,7 @@ pub(super) async fn import(
             StatusCode::BAD_REQUEST,
             "Invalid UTF-8 filename in X-Evidence-Name.",
         ))?;
+    validate_supported_name(&name)?;
     let permit = app.imports.clone().try_acquire_owned().map_err(|_| FULL)?;
     let bytes = tokio::time::timeout(Duration::from_secs(15), to_bytes(body, MAX_BYTES))
         .await
@@ -375,7 +392,7 @@ pub(super) async fn view(
         "headers" => Json(&item.headers).into_response(),
         "relevant-headers" => headers(HeaderField::relevant),
         "authentication" => headers(HeaderField::authentication),
-        "routing" => headers(HeaderField::routing),
+        "routing" => Json(item.routing()).into_response(),
         "mime" => Json(&item.parts).into_response(),
         "attachments" => Json(&item.attachments).into_response(),
         "artefacts" => Json(item.references.values().collect::<Vec<_>>()).into_response(),
@@ -429,7 +446,72 @@ pub(super) async fn analyse(
     let permit = app.imports.try_acquire_owned().map_err(|_| FULL)?;
     tokio::task::spawn_blocking(move || {
         let _permit = permit;
-        Json(item.analyse()).into_response()
+        let report = item.analyse();
+        let mut legacy = Vec::new();
+        for observation in report.structural_observations {
+            legacy.push(LegacyFinding {
+                title: observation.code,
+                detail: observation.message,
+                category: "Structure".into(),
+                refs: vec![observation.source_reference],
+            });
+        }
+        for diagnostic in report.parser_diagnostics {
+            legacy.push(LegacyFinding {
+                title: diagnostic.code,
+                detail: diagnostic.message,
+                category: "Structure".into(),
+                refs: vec![diagnostic.source_reference],
+            });
+        }
+        legacy.extend(report.findings.into_iter().map(legacy_analytic_finding));
+        Json(legacy).into_response()
+    })
+    .await
+    .map_err(|_| {
+        Error(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "Analysis worker unavailable.",
+        )
+    })
+}
+
+#[derive(Serialize)]
+struct LegacyFinding {
+    title: String,
+    detail: String,
+    category: String,
+    refs: Vec<EvidenceReference>,
+}
+
+fn legacy_analytic_finding(finding: ForensicFinding) -> LegacyFinding {
+    let category = match finding.category {
+        email_forensics::analysis::RuleCategory::Authentication => "Authentication",
+        email_forensics::analysis::RuleCategory::Identity => "Sender Identity",
+        email_forensics::analysis::RuleCategory::Routing => "Mail Routing",
+        email_forensics::analysis::RuleCategory::Temporal => "Temporal Analysis",
+        email_forensics::analysis::RuleCategory::Url => "URL Examination",
+        email_forensics::analysis::RuleCategory::Content => "Content Analysis",
+    };
+    LegacyFinding {
+        title: finding.title,
+        detail: finding.observation,
+        category: category.into(),
+        refs: finding.source_references,
+    }
+}
+
+pub(super) async fn analysis(
+    State(app): State<App>,
+    Extension(i): Extension<Identity>,
+    Path(id): Path<String>,
+) -> Result<Response> {
+    let item = app.evidence(&i, &id)?;
+    let permit = app.imports.try_acquire_owned().map_err(|_| FULL)?;
+    tokio::task::spawn_blocking(move || {
+        let _permit = permit;
+        let result: AnalysisReport = item.analyse();
+        Json(result).into_response()
     })
     .await
     .map_err(|_| {

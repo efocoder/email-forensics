@@ -10,4 +10,4 @@ Content-Disposition:
     filename="invoice;December.pdf"
 ```
 
-Authentication mechanisms remain attached to their properties (`spf=pass smtp.mailfrom=...`). Results are reported message content, not independent verification. Formatting is deterministic. See the Zed repository for code actions, provenance/source maps and hover integration.
+Authentication mechanisms remain attached to their properties (`spf=pass smtp.mailfrom=...`). Results are reported message content, not independent verification. Formatting is deterministic. Shared highlighting categories and context requirements are specified in `EMAIL_HIGHLIGHTING_SPEC.md`; editor adapters are maintained in the VS Code-compatible extension and shared Angular application.

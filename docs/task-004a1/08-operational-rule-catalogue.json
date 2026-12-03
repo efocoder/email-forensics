@@ -1,0 +1,25 @@
+{
+  "contract_version": 1,
+  "rules": [
+    {
+      "rule_id": "EF-0001",
+      "version": 1,
+      "title": "Reported authentication failure",
+      "category": "authentication",
+      "description": "Identifies SPF, DKIM or DMARC fail tokens reported in supported authentication result headers.",
+      "supported_evidence_scope": ["parsed individual email message", "MBOX-contained parsed message"],
+      "required_inputs": ["Authentication-Results", "Authentication-Results-Original", "Received-SPF"],
+      "known_limitations": ["The header report is not independently verified.", "Parsing follows the existing conservative semicolon/token detection and is not a complete authentication-results grammar."]
+    },
+    {
+      "rule_id": "EF-0002",
+      "version": 1,
+      "title": "Reply-To domain mismatch",
+      "category": "identity",
+      "description": "Compares one conservatively parsed From domain with one Reply-To domain in the same message.",
+      "supported_evidence_scope": ["parsed individual email message", "MBOX-contained parsed message"],
+      "required_inputs": ["one From header", "one Reply-To header"],
+      "known_limitations": ["Complex, multiple, internationalised or malformed mailbox forms are not interpreted.", "Different domains alone do not establish impersonation or malicious intent."]
+    }
+  ]
+}

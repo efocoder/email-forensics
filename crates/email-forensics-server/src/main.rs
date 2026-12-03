@@ -40,6 +40,29 @@ async fn main() -> io::Result<()> {
 }
 
 async fn shutdown_signal() {
+    if env::var("EMAIL_FORENSICS_STOP_ON_STDIN_EOF").as_deref() == Ok("1") {
+        tokio::select! {
+            _ = wait_for_parent_pipe_close() => {},
+            _ = operating_system_shutdown_signal() => {},
+        }
+    } else {
+        operating_system_shutdown_signal().await;
+    }
+}
+
+async fn wait_for_parent_pipe_close() {
+    use tokio::io::AsyncReadExt;
+    let mut stdin = tokio::io::stdin();
+    let mut byte = [0u8; 1];
+    loop {
+        match stdin.read(&mut byte).await {
+            Ok(0) | Err(_) => return,
+            Ok(_) => {}
+        }
+    }
+}
+
+async fn operating_system_shutdown_signal() {
     #[cfg(unix)]
     {
         use tokio::signal::unix::{SignalKind, signal};

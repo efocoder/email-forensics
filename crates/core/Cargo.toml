@@ -3,6 +3,9 @@ name = "email-forensics-core"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
+repository = "https://github.com/efocoder/email-forensics"
+authors = ["efocoder"]
+description = "Offline email parsing and evidence provenance engine"
 
 [lib]
 name = "email_forensics"
@@ -12,4 +15,13 @@ base64 = "=0.22.1"
 serde = {version = "=1.0.229", features = ["derive"]}
 serde_json = "=1.0.151"
 sha2 = "=0.10.9"
+md-5 = "=0.10.6"
 regex = "=1.13.1"
+idna = "=1.1.0"
+url = "=2.5.9"
+encoding_rs = "=0.8.41"
+html5ever = "=0.39.0"
+
+[[bench]]
+name = "performance"
+harness = false

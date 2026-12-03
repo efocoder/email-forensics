@@ -597,9 +597,11 @@ async fn actual_http_pipeline_imports_inspects_analyzes_and_resolves_fixture() {
     let id = metadata["id"].as_str().unwrap();
     assert_eq!(metadata["name"], "suspicious.eml");
     assert_eq!(metadata["sha256"], original_hash);
+    assert_eq!(metadata["md5"], email_forensics::md5_hex(MESSAGE));
     assert_eq!(metadata["size"], MESSAGE.len());
     assert_eq!(metadata["subject"], "Payment review");
     assert_eq!(metadata["sender"], "Finance <finance@example.test>");
+    assert_eq!(metadata["format"], "internet_message");
 
     let headers = json(
         send(
@@ -671,6 +673,13 @@ async fn actual_http_pipeline_imports_inspects_analyzes_and_resolves_fixture() {
     )
     .await;
     assert_eq!(routing.as_array().unwrap().len(), 1);
+    assert_eq!(routing[0]["from"], "relay.example.test");
+    assert_eq!(routing[0]["by"], "mx.example.test");
+    assert_eq!(routing[0]["protocol"], "ESMTPS");
+    assert_eq!(
+        routing[0]["reference"]["context"]["header_name"],
+        "Received"
+    );
 
     let raw = send(
         &app,
@@ -847,7 +856,7 @@ async fn actual_http_pipeline_imports_inspects_analyzes_and_resolves_fixture() {
             .as_array()
             .unwrap()
             .iter()
-            .any(|f| f["title"] == "Reported authentication failure")
+            .any(|f| f["title"] == "Reported SPF failure")
     );
     assert!(
         findings
@@ -856,6 +865,119 @@ async fn actual_http_pipeline_imports_inspects_analyzes_and_resolves_fixture() {
             .iter()
             .any(|f| f["title"] == "Reply-To domain mismatch")
     );
+    let typed_analysis = json(
+        send(
+            &app,
+            "POST",
+            &format!("/api/v1/evidence/{id}/analysis"),
+            Some(&token),
+            Body::empty(),
+            &[],
+        )
+        .await,
+    )
+    .await;
+    assert_eq!(typed_analysis["contract_version"], 1);
+    assert_eq!(
+        typed_analysis["registered_rules"].as_array().unwrap().len(),
+        13
+    );
+    assert_eq!(typed_analysis["registered_rules"][0]["rule_id"], "EF-0001");
+    assert_eq!(typed_analysis["registered_rules"][1]["rule_id"], "EF-0002");
+    assert_eq!(typed_analysis["registered_rules"][4]["rule_id"], "EF-0005");
+    assert_eq!(typed_analysis["registered_rules"][5]["rule_id"], "EF-0006");
+    assert_eq!(typed_analysis["registered_rules"][6]["rule_id"], "EF-0007");
+    assert_eq!(typed_analysis["registered_rules"][7]["rule_id"], "EF-0008");
+    assert_eq!(typed_analysis["registered_rules"][8]["rule_id"], "EF-0009");
+    assert_eq!(typed_analysis["registered_rules"][8]["version"], 2);
+    assert_eq!(typed_analysis["registered_rules"][9]["rule_id"], "EF-0010");
+    assert_eq!(typed_analysis["registered_rules"][10]["rule_id"], "EF-0011");
+    assert_eq!(typed_analysis["registered_rules"][11]["rule_id"], "EF-0012");
+    assert_eq!(typed_analysis["registered_rules"][12]["rule_id"], "EF-0013");
+    assert!(typed_analysis["identity_observations"].is_array());
+    assert!(typed_analysis["authentication_observations"].is_array());
+    assert!(typed_analysis["alignment_observations"].is_array());
+    assert!(typed_analysis["routing_observations"].is_array());
+    assert!(typed_analysis["routing_continuity"].is_array());
+    assert!(typed_analysis["temporal_observations"].is_array());
+    assert!(typed_analysis["reported_intervals"].is_array());
+    assert!(typed_analysis["body_representations"].is_array());
+    let body = &typed_analysis["body_representations"][0];
+    assert!(body["representation_id"].is_string());
+    assert!(body["transformations"].is_array());
+    assert_eq!(
+        body["coordinate_system"],
+        "original_evidence_byte_offsets_end_exclusive"
+    );
+    assert!(body["transfer_mappings"].is_array());
+    assert!(body["transfer_mapping_status"].is_string());
+    assert!(typed_analysis["url_observations"].is_array());
+    if let Some(url) = typed_analysis["url_observations"]
+        .as_array()
+        .and_then(|items| items.first())
+    {
+        assert!(url["representation_id"].is_string());
+        assert!(url["decoded_range_utf8_bytes"]["start"].is_number());
+        assert!(url["decoded_range_utf8_bytes"]["end"].is_number());
+        assert!(url["source_reference_precision"].is_string());
+        assert!(url["original_supporting_ranges"].is_array());
+    }
+    assert!(typed_analysis["domain_observations"].is_array());
+    assert!(typed_analysis["content_observations"].is_array());
+    assert!(typed_analysis["text_segments"].is_array());
+    assert!(typed_analysis["contextual_observations"].is_array());
+    if let Some(observation) = typed_analysis["contextual_observations"]
+        .as_array()
+        .and_then(|items| items.first())
+    {
+        assert!(observation["representation_id"].is_string());
+        assert!(observation["source_reference_precision"].is_string());
+        assert!(observation["original_supporting_ranges"].is_array());
+    }
+    assert!(typed_analysis["contextual_relationships"].is_array());
+    assert!(typed_analysis["hyperlink_observations"].is_array());
+    assert!(typed_analysis["form_observations"].is_array());
+    assert!(typed_analysis["resource_observations"].is_array());
+    assert!(typed_analysis["html_parse_status"].is_array());
+    let from_identity = typed_analysis["identity_observations"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|item| item["role"] == "from")
+        .unwrap();
+    assert_eq!(
+        from_identity["values"][0]["email_address"],
+        "finance@example.test"
+    );
+    assert_eq!(
+        from_identity["source_reference"]["context"]["header_name"],
+        "From"
+    );
+    let reported_spf = typed_analysis["authentication_observations"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|item| item["mechanism"] == "spf")
+        .unwrap();
+    assert_eq!(reported_spf["reported_result"], "fail");
+    assert_eq!(reported_spf["reporting_service"], "mx.example.test");
+    assert_eq!(reported_spf["reported_not_independently_verified"], true);
+    assert_eq!(
+        typed_analysis["alignment_observations"]
+            .as_array()
+            .unwrap()
+            .len(),
+        2
+    );
+    assert_eq!(typed_analysis["evaluations"].as_array().unwrap().len(), 13);
+    assert_eq!(typed_analysis["findings"].as_array().unwrap().len(), 3);
+    assert!(typed_analysis["findings"][0]["observation"].is_string());
+    assert!(typed_analysis["findings"][0]["interpretation"].is_string());
+    assert!(typed_analysis["findings"][0]["alternative_explanations"].is_array());
+    assert!(typed_analysis["findings"][0]["recommendations"].is_array());
+    assert!(typed_analysis["findings"][0]["source_references"].is_array());
+    assert!(typed_analysis["structural_observations"].is_array());
+    assert!(typed_analysis["parser_diagnostics"].is_array());
     let from = fields.iter().find(|h| h["name"] == "From").unwrap();
     let reference_id = from["reference"]["id"].as_str().unwrap();
     let resolved = json(
@@ -993,6 +1115,39 @@ async fn rejects_invalid_session_and_invalid_evidence_imports() {
     )
     .await;
     assert_eq!(malformed.status(), StatusCode::UNPROCESSABLE_ENTITY);
+}
+
+#[tokio::test]
+async fn explicitly_rejects_registered_formats_without_a_parser() {
+    let app = app();
+    let token = session(&app).await;
+    for name in [
+        "mail.msg",
+        "archive.pst",
+        "archive.ost",
+        "page.mht",
+        "page.mhtml",
+    ] {
+        let response = send(
+            &app,
+            "POST",
+            "/api/v1/evidence",
+            Some(&token),
+            Body::from(b"opaque bytes".to_vec()),
+            &[
+                ("content-type", "application/octet-stream".into()),
+                ("x-evidence-name", STANDARD.encode(name.as_bytes())),
+            ],
+        )
+        .await;
+        assert_eq!(
+            response.status(),
+            StatusCode::UNSUPPORTED_MEDIA_TYPE,
+            "{name}"
+        );
+        let body = json(response).await;
+        assert!(body["error"].as_str().unwrap().contains("unsupported"));
+    }
 }
 
 #[tokio::test]

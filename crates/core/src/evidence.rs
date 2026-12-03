@@ -102,7 +102,7 @@ impl<'a> EvidenceIndex<'a> {
             .iter()
             .filter_map(|p| Some((p.body_start?, p)))
             .collect();
-        let context = |part: Option<&&crate::MimePart>| Context {
+        let context = |part: Option<&crate::MimePart>| Context {
             message_id: part.map(|p| format!("message-{}", p.message)),
             mime_part_id: part.map(|p| format!("part-{}", p.start)),
             ..Context::default()
@@ -118,7 +118,7 @@ impl<'a> EvidenceIndex<'a> {
                 header_name: Some(header.header.clone()),
                 occurrence: Some(*count),
                 artefact_id: Some(format!("header-{}", header.source_start)),
-                ..context(parts.get(&header.entity_start))
+                ..context(parts.get(&header.entity_start).copied())
             };
             entries.push((
                 header.source_start..header.source_end,
@@ -128,11 +128,16 @@ impl<'a> EvidenceIndex<'a> {
             ));
         }
         for item in &report.observations {
+            let containing_part = report
+                .parts
+                .iter()
+                .filter(|part| part.start <= item.source_start && item.source_end <= part.end)
+                .min_by_key(|part| part.end.saturating_sub(part.start));
             entries.push((
                 item.source_start..item.source_end,
                 Context {
                     artefact_id: Some(format!("{}-{}", item.code, item.source_start)),
-                    ..Context::default()
+                    ..context(containing_part)
                 },
                 item.message.clone(),
                 None,
@@ -144,7 +149,7 @@ impl<'a> EvidenceIndex<'a> {
                 Context {
                     attachment_id: Some(format!("payload-{}", item.source_start)),
                     artefact_id: Some(format!("payload-{}", item.source_start)),
-                    ..context(payloads.get(&item.source_start))
+                    ..context(payloads.get(&item.source_start).copied())
                 },
                 format!(
                     "Encoded payload for {} (decoded SHA-256 {})",

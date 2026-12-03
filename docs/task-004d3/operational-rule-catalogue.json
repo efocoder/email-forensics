@@ -1,0 +1,267 @@
+{
+  "contract_version": 1,
+  "rules": [
+    {
+      "rule_id": "EF-0001",
+      "version": 2,
+      "title": "Reported authentication failure",
+      "category": "authentication",
+      "description": "Identifies explicit SPF, DKIM or DMARC fail outcomes reported in supported authentication headers.",
+      "supported_evidence_scope": [
+        "parsed individual email message",
+        "MBOX-contained parsed message"
+      ],
+      "required_inputs": [
+        "Authentication-Results",
+        "Authentication-Results-Original",
+        "Received-SPF"
+      ],
+      "known_limitations": [
+        "The header report is not independently verified.",
+        "Authentication-Results and Received-SPF parsing is a conservative RFC-style subset, not a complete grammar.",
+        "Results are reported header content, not independent authentication verification."
+      ]
+    },
+    {
+      "rule_id": "EF-0002",
+      "version": 2,
+      "title": "Reply-To domain mismatch",
+      "category": "identity",
+      "description": "Compares one parsed claimed From mailbox with one parsed Reply-To mailbox in the same message using IDNA-normalized domains.",
+      "supported_evidence_scope": [
+        "parsed individual email message",
+        "MBOX-contained parsed message"
+      ],
+      "required_inputs": [
+        "one From header occurrence with one parsed mailbox",
+        "one Reply-To header occurrence with one parsed mailbox"
+      ],
+      "known_limitations": [
+        "Complex or malformed address forms beyond the conservative RFC 5322 subset are not interpreted.",
+        "Comparison uses strict normalized domain equality; no organizational-domain or public-suffix matching is performed.",
+        "Different domains alone do not establish impersonation or malicious intent."
+      ]
+    },
+    {
+      "rule_id": "EF-0003",
+      "version": 1,
+      "title": "From and Return-Path domain discrepancy",
+      "category": "identity",
+      "description": "Reports a strict domain difference between one parsed From mailbox and one non-empty Return-Path mailbox.",
+      "supported_evidence_scope": [
+        "parsed individual email message",
+        "MBOX-contained parsed message"
+      ],
+      "required_inputs": [
+        "one From header with one parsed mailbox",
+        "one non-empty Return-Path header with one parsed mailbox"
+      ],
+      "known_limitations": [
+        "Return-Path is observed message content and is not independently verified SMTP envelope information.",
+        "Differences are common with forwarding, gateways, bounce handling and third-party mail services.",
+        "Only strict normalized domain comparison is used; organizational-domain comparison is unavailable."
+      ]
+    },
+    {
+      "rule_id": "EF-0004",
+      "version": 1,
+      "title": "Reported DMARC From identity discrepancy",
+      "category": "authentication",
+      "description": "Compares a reported DMARC header.from property with the parsed claimed From domain in the same message.",
+      "supported_evidence_scope": [
+        "parsed individual email message",
+        "MBOX-contained parsed message"
+      ],
+      "required_inputs": [
+        "one parsed From mailbox",
+        "reported DMARC header.from property"
+      ],
+      "known_limitations": [
+        "The DMARC identity is an untrusted reported property, not independently verified.",
+        "Only strict IDNA-normalized equality is established; no relaxed organizational-domain comparison is attempted."
+      ]
+    },
+    {
+      "rule_id": "EF-0005",
+      "version": 1,
+      "title": "Conflicting results within one authentication report",
+      "category": "authentication",
+      "description": "Identifies differing reported results for the same mechanism and evaluated identity inside a single Authentication-Results occurrence.",
+      "supported_evidence_scope": [
+        "parsed individual email message",
+        "MBOX-contained parsed message"
+      ],
+      "required_inputs": [
+        "one Authentication-Results occurrence with repeated comparable mechanism results"
+      ],
+      "known_limitations": [
+        "Results across different services, message stages, identities or header occurrences are not compared.",
+        "One reporting header remains untrusted message content."
+      ]
+    },
+    {
+      "rule_id": "EF-0006",
+      "version": 1,
+      "title": "Negative reported hop timestamp interval",
+      "category": "temporal",
+      "description": "Identifies a negative difference between comparable timestamps on adjacent Received occurrences in original header order.",
+      "supported_evidence_scope": [
+        "parsed individual email message",
+        "MBOX-contained parsed message"
+      ],
+      "required_inputs": [
+        "at least two Received occurrences with parseable timestamps and known numeric or UTC offsets"
+      ],
+      "known_limitations": [
+        "A negative reported interval does not prove trace manipulation or malicious intent.",
+        "Clock skew, server configuration and inaccurate reporting are plausible alternatives.",
+        "Offsets are only normalized for the supported RFC-style timestamp subset; unknown -0000 offsets are not compared."
+      ]
+    },
+    {
+      "rule_id": "EF-0007",
+      "version": 1,
+      "title": "DKIM signature expiration precedes creation",
+      "category": "temporal",
+      "description": "Identifies a DKIM-Signature occurrence whose reported expiration timestamp is earlier than its reported creation timestamp.",
+      "supported_evidence_scope": [
+        "parsed individual email message",
+        "MBOX-contained parsed message"
+      ],
+      "required_inputs": [
+        "one DKIM-Signature occurrence with numeric t and x parameters"
+      ],
+      "known_limitations": [
+        "Both values are unverified parameters in message evidence; no signature verification is performed.",
+        "The finding does not establish whether a signature was valid at transmission or examination time."
+      ]
+    },
+    {
+      "rule_id": "EF-0008",
+      "version": 1,
+      "title": "Message Date follows latest-positioned trace timestamp",
+      "category": "temporal",
+      "description": "Compares a single parseable claimed Date header with the timestamp in the first Received occurrence in original header order.",
+      "supported_evidence_scope": [
+        "parsed individual email message",
+        "MBOX-contained parsed message"
+      ],
+      "required_inputs": [
+        "one parseable Date header",
+        "a parseable timestamp in the first Received occurrence"
+      ],
+      "known_limitations": [
+        "Both timestamps are reported header values and are not independently verified event times.",
+        "Clock skew, queued or drafted messages and incomplete trace records are plausible alternatives."
+      ]
+    },
+    {
+      "rule_id": "EF-0009",
+      "version": 2,
+      "title": "Displayed hyperlink host differs from destination",
+      "category": "url",
+      "description": "Identifies an HTML anchor or area whose displayed absolute URL host differs from its absolute or base-resolved destination host.",
+      "supported_evidence_scope": [
+        "decoded HTML MIME part",
+        "MBOX-contained message"
+      ],
+      "required_inputs": [
+        "decoded HTML body",
+        "absolute URL-like display text",
+        "absolute hyperlink destination or valid absolute observed base declaration"
+      ],
+      "known_limitations": [
+        "Only static anchor or area text and href values are compared; CSS-rendered text and script-generated links are not evaluated.",
+        "Relative destinations are comparable only when an absolute observed base declaration resolves them.",
+        "Legitimate link tracking and redirection services can produce a different destination host.",
+        "The supporting reference identifies the containing MIME entity, not exact decoded text offsets."
+      ]
+    },
+    {
+      "rule_id": "EF-0010",
+      "version": 1,
+      "title": "URL user information contains hostname-like text",
+      "category": "url",
+      "description": "Identifies a parsed URL whose user-information component is hostname-like and differs from the actual destination hostname.",
+      "supported_evidence_scope": [
+        "decoded message body",
+        "decoded HTML MIME part",
+        "MBOX-contained message"
+      ],
+      "required_inputs": [
+        "URL parsed with user information",
+        "hostname-like user-information component",
+        "actual parsed destination host"
+      ],
+      "known_limitations": [
+        "The rule does not expose or verify the user-information value and does not establish deliberate deception.",
+        "The hostname-like test is syntactic and can match legitimate URL credentials or unusual but valid user information.",
+        "Supporting references identify the MIME entity, not the exact URL token span."
+      ]
+    },
+    {
+      "rule_id": "EF-0011",
+      "version": 1,
+      "title": "Explicit credential submission request",
+      "category": "content",
+      "description": "Identifies supported English requests to send, disclose, provide, enter or submit credentials, excluding matched warnings and prohibitions.",
+      "supported_evidence_scope": [
+        "decoded individual message text",
+        "MBOX-contained parsed message"
+      ],
+      "required_inputs": [
+        "successfully decoded supported body representation",
+        "explicit credential action and credential object in one text segment",
+        "non-quoted, non-warning context"
+      ],
+      "known_limitations": [
+        "English patterns only; no complete semantic, negation-scope or language understanding.",
+        "Does not establish credential disclosure, collection, compromise or malicious intent.",
+        "Ranges are decoded UTF-8 representation coordinates, not original evidence bytes."
+      ]
+    },
+    {
+      "rule_id": "EF-0012",
+      "version": 1,
+      "title": "Reported payment instruction change with destination",
+      "category": "content",
+      "description": "Identifies a payment-instruction change statement associated with a same-message payment request and reported destination.",
+      "supported_evidence_scope": [
+        "decoded individual message subject and body",
+        "MBOX-contained parsed message"
+      ],
+      "required_inputs": [
+        "payment-change statement",
+        "payment request",
+        "reported payment destination",
+        "explicit subject/body association or same segment"
+      ],
+      "known_limitations": [
+        "Does not establish previous authorised instructions, destination ownership or fraud.",
+        "Subject/body association is single-message and English-pattern based.",
+        "Original encoded source ranges are not mapped."
+      ]
+    },
+    {
+      "rule_id": "EF-0013",
+      "version": 1,
+      "title": "Financial request with verification avoidance",
+      "category": "content",
+      "description": "Identifies a payment request and verification-targeted contact avoidance within one decoded paragraph when the same sentence, an explicit payment/change reference, or a reported subject payment change supplies a contextual relationship.",
+      "supported_evidence_scope": [
+        "decoded individual message text",
+        "MBOX-contained parsed message"
+      ],
+      "required_inputs": [
+        "payment request observation",
+        "verification-avoidance observation",
+        "same MIME paragraph and sentence, explicit payment/change reference, or same-message subject payment-change relationship"
+      ],
+      "known_limitations": [
+        "Same-paragraph association plus limited relationship cues does not establish shared intent or maliciousness.",
+        "The engine cannot establish which contact or approval procedure is authoritative.",
+        "Original encoded byte mapping is unavailable."
+      ]
+    }
+  ]
+}

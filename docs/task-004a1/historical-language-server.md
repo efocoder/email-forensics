@@ -1,3 +1,5 @@
+> Historical implementation record. The stdio LSP described here was Zed-specific and is discontinued by TASK 004A.1. Its clean source is preserved in `/tmp/task-004a1-retired-components/email-forensics-lsp/`; this document is not an active build or integration guide.
+
 # LSP protocol
 
 The internal `email-forensics-lsp` process uses Content-Length framed JSON-RPC over stdio. It offers standard LSP initialisation, full-text document sync, structured header hover, a code action for a formatted derivative and an explicit command for attachment extraction. It has no custom UI, user-facing CLI, network protocol or message-content logging.

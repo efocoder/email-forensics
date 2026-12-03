@@ -1,0 +1,490 @@
+{
+  "task": "TASK 004D.5",
+  "source_matrix": "../task-004d4/09-original-task-004d-acceptance-matrix.json",
+  "outstanding_count": 18,
+  "criteria": [
+    {
+      "original_criterion_id": 1,
+      "original_requirement": "Supported decoded bodies are examined accurately",
+      "previous_acceptance_status": "partially_implemented",
+      "actual_implementation_gap": "Decoded URL ranges and transfer contributors improved; non-UTF-8 and malformed conversion mapping remains.",
+      "actual_verification_gap": "content_analysis::tests::decodes_plain_text_and_extracts_urls_offline",
+      "relevant_source_files": [
+        "content_analysis.rs"
+      ],
+      "required_corrective_action": "Implement and test supported charset-to-original mapping and malformed-body semantics; exact decoded ranges already remain separate.",
+      "required_regression_tests": [
+        "provenance_mapping_tests::*",
+        "tests::decodes_plain_text_and_extracts_urls_offline"
+      ],
+      "dependencies": [],
+      "environmental_blockers": [
+        "None for this remediation item. Overall Rust/npm advisory and installed-editor release gates are recorded separately."
+      ],
+      "current_remediation_status": "partially_remediated_functional_gap_remains",
+      "verification_evidence": [
+        "Targeted regression passed; see matrix for exact command/test identifier.",
+        "Partial; see remaining limitation",
+        "Original-byte mappings remain incomplete for non-UTF-8 charset conversion, HTML-derived content, and malformed/unsupported transformations."
+      ],
+      "final_acceptance_status": "partially_implemented"
+    },
+    {
+      "original_criterion_id": 3,
+      "original_requirement": "Examination initiates no external requests",
+      "previous_acceptance_status": "partially_verified",
+      "actual_implementation_gap": "No remaining gap for this criterion based on the criterion wording and D.5 verification.",
+      "actual_verification_gap": "D.3 runtime smoke; no final D.4 smoke yet",
+      "relevant_source_files": [
+        "AGENTS.md",
+        "packaged runtime tests"
+      ],
+      "required_corrective_action": "Perform and retain the criterion-specific final workflow; no functional gap remains for this acceptance row.",
+      "required_regression_tests": [
+        "tests/e2e/packaged-runtime.mjs:no external page requests"
+      ],
+      "dependencies": [],
+      "environmental_blockers": [
+        "None for this remediation item. Overall Rust/npm advisory and installed-editor release gates are recorded separately."
+      ],
+      "current_remediation_status": "resolved_and_verified",
+      "verification_evidence": [
+        "Targeted regression passed; see matrix for exact command/test identifier.",
+        "Packaged Chromium smoke passed; observed zero non-loopback page requests for exercised fixtures.",
+        ""
+      ],
+      "final_acceptance_status": "implemented_and_verified"
+    },
+    {
+      "original_criterion_id": 5,
+      "original_requirement": "URLs are extracted from supported text/HTML contexts",
+      "previous_acceptance_status": "partially_implemented",
+      "actual_implementation_gap": "Direct plain-text extraction now has exact ranges; exact HTML attribute/source mappings remain.",
+      "actual_verification_gap": "URL extraction tests",
+      "relevant_source_files": [
+        "content_analysis.rs",
+        "html_examination.rs"
+      ],
+      "required_corrective_action": "Add exact HTML token/attribute occurrence provenance for the supported URL contexts without weakening html5ever parsing.",
+      "required_regression_tests": [
+        "tests::extracts_static_html_links_forms_resources_and_never_runs_content",
+        "tests::decodes_plain_text_and_extracts_urls_offline"
+      ],
+      "dependencies": [],
+      "environmental_blockers": [
+        "None for this remediation item. Overall Rust/npm advisory and installed-editor release gates are recorded separately."
+      ],
+      "current_remediation_status": "partially_remediated_functional_gap_remains",
+      "verification_evidence": [
+        "Targeted regression passed; see matrix for exact command/test identifier.",
+        "Partial; see remaining limitation",
+        "Plain-text URL occurrences are exact. HTML source attributes and some resource extraction/provenance cases lack exact location association."
+      ],
+      "final_acceptance_status": "partially_implemented"
+    },
+    {
+      "original_criterion_id": 6,
+      "original_requirement": "URL structural components are parsed accurately",
+      "previous_acceptance_status": "partially_implemented",
+      "actual_implementation_gap": "Parsed components remain available; component-level source spans remain incomplete.",
+      "actual_verification_gap": "URL parser tests",
+      "relevant_source_files": [
+        "content_analysis.rs"
+      ],
+      "required_corrective_action": "Preserve source component references only where parser spans are exact; add parser and component provenance tests.",
+      "required_regression_tests": [
+        "URL parser tests in content_analysis::tests"
+      ],
+      "dependencies": [],
+      "environmental_blockers": [
+        "None for this remediation item. Overall Rust/npm advisory and installed-editor release gates are recorded separately."
+      ],
+      "current_remediation_status": "partially_remediated_functional_gap_remains",
+      "verification_evidence": [
+        "Targeted regression passed; see matrix for exact command/test identifier.",
+        "Partial; see remaining limitation",
+        "Parsed URL component values are available, but component-level source spans are not retained for every representation."
+      ],
+      "final_acceptance_status": "partially_implemented"
+    },
+    {
+      "original_criterion_id": 9,
+      "original_requirement": "Displayed hyperlink and target remain distinct",
+      "previous_acceptance_status": "partially_implemented",
+      "actual_implementation_gap": "Finding retains distinct values but HTML text/href exact selections remain MIME precision.",
+      "actual_verification_gap": "EF-0009 tests",
+      "relevant_source_files": [
+        "content_analysis.rs",
+        "analysis.rs"
+      ],
+      "required_corrective_action": "Expose independently selectable exact displayed-text, href, and base declaration references for HTML5-parsed links.",
+      "required_regression_tests": [
+        "EF-0009 tests",
+        "html_examination tests"
+      ],
+      "dependencies": [],
+      "environmental_blockers": [
+        "None for this remediation item. Overall Rust/npm advisory and installed-editor release gates are recorded separately."
+      ],
+      "current_remediation_status": "partially_remediated_functional_gap_remains",
+      "verification_evidence": [
+        "Targeted regression passed; see matrix for exact command/test identifier.",
+        "Partial; see remaining limitation",
+        "EF-0009 retains displayed-text and href evidence separately, but exact HTML element/text/attribute spans are unavailable."
+      ],
+      "final_acceptance_status": "partially_implemented"
+    },
+    {
+      "original_criterion_id": 13,
+      "original_requirement": "Internationalised domains are appropriately qualified",
+      "previous_acceptance_status": "partially_implemented",
+      "actual_implementation_gap": "No remaining gap for this criterion based on the criterion wording and D.5 verification.",
+      "actual_verification_gap": "IDNA tests",
+      "relevant_source_files": [
+        "domain_analysis.rs"
+      ],
+      "required_corrective_action": "Perform and retain the criterion-specific final workflow; no functional gap remains for this acceptance row.",
+      "required_regression_tests": [
+        "domain_analysis::tests::normalizes_idna_and_rejects_ip_or_invalid_host_input"
+      ],
+      "dependencies": [],
+      "environmental_blockers": [
+        "None for this remediation item. Overall Rust/npm advisory and installed-editor release gates are recorded separately."
+      ],
+      "current_remediation_status": "resolved_and_verified",
+      "verification_evidence": [
+        "Targeted regression passed; see matrix for exact command/test identifier.",
+        "IDNA conversion and invalid/IP input cases passed; no ownership or confusable-brand conclusion is claimed.",
+        ""
+      ],
+      "final_acceptance_status": "implemented_and_verified"
+    },
+    {
+      "original_criterion_id": 15,
+      "original_requirement": "Remote resources are examined without loading",
+      "previous_acceptance_status": "partially_verified",
+      "actual_implementation_gap": "No remaining gap for this criterion based on the criterion wording and D.5 verification.",
+      "actual_verification_gap": "runtime no-request tests from D.3",
+      "relevant_source_files": [
+        "html_examination.rs"
+      ],
+      "required_corrective_action": "Perform and retain the criterion-specific final workflow; no functional gap remains for this acceptance row.",
+      "required_regression_tests": [
+        "tests/e2e/packaged-runtime.mjs:no external page requests"
+      ],
+      "dependencies": [],
+      "environmental_blockers": [
+        "None for this remediation item. Overall Rust/npm advisory and installed-editor release gates are recorded separately."
+      ],
+      "current_remediation_status": "resolved_and_verified",
+      "verification_evidence": [
+        "Targeted regression passed; see matrix for exact command/test identifier.",
+        "Static remote references remained inert in packaged browser; zero non-loopback page requests observed.",
+        ""
+      ],
+      "final_acceptance_status": "implemented_and_verified"
+    },
+    {
+      "original_criterion_id": 16,
+      "original_requirement": "Financial and credential content is observed contextually",
+      "previous_acceptance_status": "partially_implemented",
+      "actual_implementation_gap": "Forwarded marker handling improved; quotation/signature/disclaimer and language classification remain partial.",
+      "actual_verification_gap": "EF-0011\u2013EF-0013 tests",
+      "relevant_source_files": [
+        "content_analysis.rs"
+      ],
+      "required_corrective_action": "Complete relevant contextual classification for supported requests and quoted/forwarded/signature contexts; retain English-only scope.",
+      "required_regression_tests": [
+        "EF-0011\u2013EF-0013 content tests",
+        "forwarded_sections_are_retained_as_historical_context_and_do_not_trigger_change_rules"
+      ],
+      "dependencies": [],
+      "environmental_blockers": [
+        "None for this remediation item. Overall Rust/npm advisory and installed-editor release gates are recorded separately."
+      ],
+      "current_remediation_status": "partially_remediated_functional_gap_remains",
+      "verification_evidence": [
+        "Targeted regression passed; see matrix for exact command/test identifier.",
+        "Partial; see remaining limitation",
+        "Contextual recognition remains conservative English patterns; quoted, forwarded, signature, disclaimer and alternative-representation roles are incomplete."
+      ],
+      "final_acceptance_status": "partially_implemented"
+    },
+    {
+      "original_criterion_id": 17,
+      "original_requirement": "Text observations preserve supporting excerpts",
+      "previous_acceptance_status": "partially_implemented",
+      "actual_implementation_gap": "Direct UTF-8 ranges and supported QP/Base64 contributors are precise; charset/HTML-derived mappings remain broader.",
+      "actual_verification_gap": "contextual tests",
+      "relevant_source_files": [
+        "content_analysis.rs"
+      ],
+      "required_corrective_action": "Map financial and credential excerpts through supported charset transformations, or mark accurate broader precision per transformation.",
+      "required_regression_tests": [
+        "contextual range mapping tests",
+        "Operation False Invoice test"
+      ],
+      "dependencies": [],
+      "environmental_blockers": [
+        "None for this remediation item. Overall Rust/npm advisory and installed-editor release gates are recorded separately."
+      ],
+      "current_remediation_status": "partially_remediated_functional_gap_remains",
+      "verification_evidence": [
+        "Targeted regression passed; see matrix for exact command/test identifier.",
+        "Partial; see remaining limitation",
+        "Exact decoded UTF-8 ranges are captured, but some charset/HTML-derived references do not map to original contributors."
+      ],
+      "final_acceptance_status": "partially_implemented"
+    },
+    {
+      "original_criterion_id": 23,
+      "original_requirement": "Findings have actual supporting evidence",
+      "previous_acceptance_status": "partially_implemented",
+      "actual_implementation_gap": "Contextual body references and URL references improved; HTML-supported findings still have MIME-level sources.",
+      "actual_verification_gap": "D.4 mapping tests",
+      "relevant_source_files": [
+        "analysis.rs",
+        "content_analysis.rs"
+      ],
+      "required_corrective_action": "Attach exact per-observation source references to HTML-derived findings and verify each finding reference independently.",
+      "required_regression_tests": [
+        "analysis rule tests",
+        "API integration test",
+        "Operation False Invoice browser workflow"
+      ],
+      "dependencies": [],
+      "environmental_blockers": [
+        "None for this remediation item. Overall Rust/npm advisory and installed-editor release gates are recorded separately."
+      ],
+      "current_remediation_status": "partially_remediated_functional_gap_remains",
+      "verification_evidence": [
+        "Targeted regression passed; see matrix for exact command/test identifier.",
+        "Partial; see remaining limitation",
+        "Some HTML-derived findings still carry broader MIME-level source references rather than exact token ranges."
+      ],
+      "final_acceptance_status": "partially_implemented"
+    },
+    {
+      "original_criterion_id": 26,
+      "original_requirement": "Repeated artefact occurrences retain provenance",
+      "previous_acceptance_status": "partially_implemented",
+      "actual_implementation_gap": "Repeated plain URLs now retain distinct ranges; HTML and other artefact occurrences still lack exact ranges.",
+      "actual_verification_gap": "repeated artefact tests",
+      "relevant_source_files": [
+        "content_analysis.rs"
+      ],
+      "required_corrective_action": "Provide occurrence-scoped references for all supported URL/domain/content artefacts, including HTML occurrences.",
+      "required_regression_tests": [
+        "repeated_plain_urls_keep_distinct_decoded_and_encoded_occurrences"
+      ],
+      "dependencies": [],
+      "environmental_blockers": [
+        "None for this remediation item. Overall Rust/npm advisory and installed-editor release gates are recorded separately."
+      ],
+      "current_remediation_status": "partially_remediated_functional_gap_remains",
+      "verification_evidence": [
+        "Targeted regression passed; see matrix for exact command/test identifier.",
+        "Partial; see remaining limitation",
+        "Repeated plain-text URL occurrences are distinct; all HTML/domain/text artefact categories do not yet expose exact per-occurrence ranges."
+      ],
+      "final_acceptance_status": "partially_implemented"
+    },
+    {
+      "original_criterion_id": 27,
+      "original_requirement": "Decoded content provenance is accurate",
+      "previous_acceptance_status": "partially_implemented",
+      "actual_implementation_gap": "QP/Base64 Raw contributor navigation added; HTML, general charset, MBOX and embedded mappings remain incomplete.",
+      "actual_verification_gap": "D.4 mapping tests",
+      "relevant_source_files": [
+        "content_analysis.rs",
+        "evidence.rs"
+      ],
+      "required_corrective_action": "Complete HTML-derived, charset, MBOX and embedded-message mapping and validate source references end-to-end.",
+      "required_regression_tests": [
+        "quoted_printable_maps_literals_escapes_and_soft_breaks",
+        "base64_maps_decoded_bytes_to_supporting_quartets",
+        "source-viewer.component.spec.ts: non-contiguous ranges"
+      ],
+      "dependencies": [],
+      "environmental_blockers": [
+        "None for this remediation item. Overall Rust/npm advisory and installed-editor release gates are recorded separately."
+      ],
+      "current_remediation_status": "partially_remediated_functional_gap_remains",
+      "verification_evidence": [
+        "Targeted regression passed; see matrix for exact command/test identifier.",
+        "Partial; see remaining limitation",
+        "Direct UTF-8 and QP/Base64 transfer mappings are supported; general charset, HTML, MBOX-container and embedded-message mappings remain incomplete."
+      ],
+      "final_acceptance_status": "partially_implemented"
+    },
+    {
+      "original_criterion_id": 28,
+      "original_requirement": "Indicators presents supported artefacts",
+      "previous_acceptance_status": "partially_implemented",
+      "actual_implementation_gap": "No remaining gap for this criterion based on the criterion wording and D.5 verification.",
+      "actual_verification_gap": "UI tests",
+      "relevant_source_files": [
+        "email-forensics-ui app.component.html"
+      ],
+      "required_corrective_action": "Perform and retain the criterion-specific final workflow; no functional gap remains for this acceptance row.",
+      "required_regression_tests": [
+        "packaged-runtime browser workflow: URL and contextual indicators"
+      ],
+      "dependencies": [],
+      "environmental_blockers": [
+        "None for this remediation item. Overall Rust/npm advisory and installed-editor release gates are recorded separately."
+      ],
+      "current_remediation_status": "resolved_and_verified",
+      "verification_evidence": [
+        "Targeted regression passed; see matrix for exact command/test identifier.",
+        "URL and contextual observations inspected through Indicators in packaged browser; decoded URL occurrence selected.",
+        ""
+      ],
+      "final_acceptance_status": "implemented_and_verified"
+    },
+    {
+      "original_criterion_id": 29,
+      "original_requirement": "Message view remains readable",
+      "previous_acceptance_status": "partially_verified",
+      "actual_implementation_gap": "No remaining gap for this criterion based on the criterion wording and D.5 verification.",
+      "actual_verification_gap": "UI tests",
+      "relevant_source_files": [
+        "email-forensics-ui app.component.html"
+      ],
+      "required_corrective_action": "Perform and retain the criterion-specific final workflow; no functional gap remains for this acceptance row.",
+      "required_regression_tests": [
+        "packaged-runtime browser screenshot suite"
+      ],
+      "dependencies": [],
+      "environmental_blockers": [
+        "None for this remediation item. Overall Rust/npm advisory and installed-editor release gates are recorded separately."
+      ],
+      "current_remediation_status": "resolved_and_verified",
+      "verification_evidence": [
+        "Targeted regression passed; see matrix for exact command/test identifier.",
+        "Production browser screenshots and packaged message workflow passed.",
+        ""
+      ],
+      "final_acceptance_status": "implemented_and_verified"
+    },
+    {
+      "original_criterion_id": 31,
+      "original_requirement": "Existing forensic functionality is preserved",
+      "previous_acceptance_status": "partially_verified",
+      "actual_implementation_gap": "No remaining gap for this criterion based on the criterion wording and D.5 verification.",
+      "actual_verification_gap": "workspace regression suites",
+      "relevant_source_files": [
+        "all repositories"
+      ],
+      "required_corrective_action": "Perform and retain the criterion-specific final workflow; no functional gap remains for this acceptance row.",
+      "required_regression_tests": [
+        "cargo test --workspace --locked",
+        "npm test",
+        "packaged browser runtime",
+        "extension bridge runtime"
+      ],
+      "dependencies": [],
+      "environmental_blockers": [
+        "None for this remediation item. Overall Rust/npm advisory and installed-editor release gates are recorded separately."
+      ],
+      "current_remediation_status": "resolved_and_verified",
+      "verification_evidence": [
+        "Targeted regression passed; see matrix for exact command/test identifier.",
+        "Core, UI, packaged browser and extension bridge regression checks passed; native GUI remains separate.",
+        ""
+      ],
+      "final_acceptance_status": "implemented_and_verified"
+    },
+    {
+      "original_criterion_id": 32,
+      "original_requirement": "Original evidence is unchanged",
+      "previous_acceptance_status": "partially_verified",
+      "actual_implementation_gap": "No remaining gap for this criterion based on the criterion wording and D.5 verification.",
+      "actual_verification_gap": "hash tests; D.3 fixture hashes",
+      "relevant_source_files": [
+        "investigation.rs",
+        "fixtures"
+      ],
+      "required_corrective_action": "Perform and retain the criterion-specific final workflow; no functional gap remains for this acceptance row.",
+      "required_regression_tests": [
+        "evidence hash tests",
+        "packaged-runtime Operation False Invoice hash assertions"
+      ],
+      "dependencies": [],
+      "environmental_blockers": [
+        "None for this remediation item. Overall Rust/npm advisory and installed-editor release gates are recorded separately."
+      ],
+      "current_remediation_status": "resolved_and_verified",
+      "verification_evidence": [
+        "Targeted regression passed; see matrix for exact command/test identifier.",
+        "Fixture SHA-256 and MD5 independently rechecked; packaged browser hash assertions passed.",
+        ""
+      ],
+      "final_acceptance_status": "implemented_and_verified"
+    },
+    {
+      "original_criterion_id": 33,
+      "original_requirement": "Security controls remain intact",
+      "previous_acceptance_status": "partially_verified",
+      "actual_implementation_gap": "No remaining gap for this criterion based on the criterion wording and D.5 verification.",
+      "actual_verification_gap": "server security tests",
+      "relevant_source_files": [
+        "SECURITY.md",
+        "server API"
+      ],
+      "required_corrective_action": "Perform and retain the criterion-specific final workflow; no functional gap remains for this acceptance row.",
+      "required_regression_tests": [
+        "server security tests",
+        "packaged-runtime no external requests",
+        "bridge cross-session denial"
+      ],
+      "dependencies": [],
+      "environmental_blockers": [
+        "None for this remediation item. Overall Rust/npm advisory and installed-editor release gates are recorded separately."
+      ],
+      "current_remediation_status": "resolved_and_verified",
+      "verification_evidence": [
+        "Targeted regression passed; see matrix for exact command/test identifier.",
+        "Security unit/API tests, browser no-request instrumentation and cross-session bridge denial passed.",
+        ""
+      ],
+      "final_acceptance_status": "implemented_and_verified"
+    },
+    {
+      "original_criterion_id": 37,
+      "original_requirement": "Runtime and VSIX are available",
+      "previous_acceptance_status": "not_verified_for_this_increment",
+      "actual_implementation_gap": "No remaining gap for this criterion based on the criterion wording and D.5 verification.",
+      "actual_verification_gap": "not yet rebuilt",
+      "relevant_source_files": [
+        "target/task-004d4/runtime",
+        "VSIX"
+      ],
+      "required_corrective_action": "Perform and retain the criterion-specific final workflow; no functional gap remains for this acceptance row.",
+      "required_regression_tests": [
+        "release runtime build",
+        "VSIX package validation",
+        "packaged runtime smoke"
+      ],
+      "dependencies": [],
+      "environmental_blockers": [
+        "None for this remediation item. Overall Rust/npm advisory and installed-editor release gates are recorded separately."
+      ],
+      "current_remediation_status": "resolved_and_verified",
+      "verification_evidence": [
+        "Targeted regression passed; see matrix for exact command/test identifier.",
+        "Task runtime built and smoke-tested; VSIX rebuilt and unzip integrity passed.",
+        ""
+      ],
+      "final_acceptance_status": "implemented_and_verified"
+    }
+  ],
+  "phase_status": {
+    "A_source_provenance": "partial",
+    "B_viewer_navigation": "partial",
+    "C_contextual_analysis": "partial",
+    "D_final_acceptance": "partial"
+  },
+  "resolved_count": 9,
+  "partially_remediated_count": 9
+}

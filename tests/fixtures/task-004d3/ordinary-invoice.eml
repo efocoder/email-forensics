@@ -1,0 +1,7 @@
+From: billing@example.test
+To: user@example.test
+Subject: Invoice receipt
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Invoice INV-2026-21 has been paid. This is a payment receipt; no action is needed.

@@ -1,10 +1,17 @@
 //! Byte-oriented structured header formatting and conservative MIME inspection.
 //! This library never writes source data, performs network access or logs content.
 
+pub mod analysis;
+pub mod content_analysis;
+pub mod domain_analysis;
 pub mod evidence;
+pub mod html_examination;
+pub mod identity_auth;
 pub mod investigation;
+pub mod routing_temporal;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
+use md5::Md5;
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
@@ -24,6 +31,26 @@ pub enum FormatError {
     InvalidUtf8,
     InvalidFraming,
     PartLimit,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum EvidenceFormat {
+    InternetMessage,
+    AppleMailEmlx,
+    Mbox,
+}
+
+/// Detects only framing formats implemented by the core; other valid UTF-8
+/// inputs remain individual Internet-message candidates and are parsed normally.
+pub fn detect_evidence_format(input: &[u8]) -> EvidenceFormat {
+    if emlx_bounds(input).is_some() {
+        EvidenceFormat::AppleMailEmlx
+    } else if mbox_ranges(input).is_some() {
+        EvidenceFormat::Mbox
+    } else {
+        EvidenceFormat::InternetMessage
+    }
 }
 
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
@@ -127,9 +154,6 @@ pub fn format_email(input: &[u8]) -> Result<FormattedEmail, FormatError> {
     if input.len() > MAX_INPUT {
         return Err(FormatError::InputTooLarge);
     }
-    if std::str::from_utf8(input).is_err() {
-        return Err(FormatError::InvalidUtf8);
-    }
     let mut ctx = Context::default();
     let output = format_document(input, &mut ctx)?;
     ctx.delimiters.sort_by_key(|item| item.start);
@@ -147,6 +171,14 @@ pub fn format_email(input: &[u8]) -> Result<FormattedEmail, FormatError> {
 /// Returns the lowercase SHA-256 digest of the supplied exact bytes.
 pub fn sha256_hex(input: &[u8]) -> String {
     hex(&Sha256::digest(input))
+}
+
+/// Returns the lowercase MD5 digest of the exact supplied bytes.
+///
+/// MD5 is exposed only for legacy forensic compatibility; use SHA-256 as the
+/// primary integrity hash.
+pub fn md5_hex(input: &[u8]) -> String {
+    hex(&Md5::digest(input))
 }
 
 /// Formats one structured value for hover without changing or normalising its bytes.

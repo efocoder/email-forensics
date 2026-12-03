@@ -1,8 +1,9 @@
 //! Read models for an immutable acquisition. All offsets come from the formatter.
 use crate::{
-    AttachmentInfo, FormatError, MimeDelimiter, MimePart,
+    AttachmentInfo, EvidenceFormat, FormatError, MimeDelimiter, MimePart, Observation,
+    detect_evidence_format,
     evidence::{EvidenceIndex, EvidenceReference},
-    format_email, structural_semicolons,
+    format_email,
 };
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -12,6 +13,32 @@ pub struct HeaderField {
     pub name: String,
     pub value: String,
     pub message_header: bool,
+    pub reference: EvidenceReference,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct RoutingHop {
+    pub id: String,
+    pub message_id: String,
+    pub header_position: usize,
+    pub occurrence: usize,
+    pub value: String,
+    pub from: Option<String>,
+    pub by: Option<String>,
+    pub reported_ip: Option<String>,
+    pub reported_by_ip: Option<String>,
+    pub reported_ips: Vec<String>,
+    pub reported_by_ips: Vec<String>,
+    pub reported_ip_classification: Option<crate::routing_temporal::IpClassification>,
+    pub reported_by_ip_classification: Option<crate::routing_temporal::IpClassification>,
+    pub ip_attribution: String,
+    pub by_ip_attribution: String,
+    pub parse_status: String,
+    pub via: Option<String>,
+    pub protocol: Option<String>,
+    pub queue_id: Option<String>,
+    pub recipient: Option<String>,
+    pub original_timestamp: Option<String>,
     pub reference: EvidenceReference,
 }
 impl HeaderField {
@@ -24,6 +51,8 @@ impl HeaderField {
                     | "received-spf"
                     | "dkim-signature"
                     | "arc-authentication-results"
+                    | "arc-message-signature"
+                    | "arc-seal"
             )
     }
     pub fn routing(&self) -> bool {
@@ -56,24 +85,18 @@ pub struct Attachment {
 }
 
 #[derive(Clone, Serialize)]
-pub struct Finding {
-    pub title: String,
-    pub detail: String,
-    pub category: &'static str,
-    pub refs: Vec<EvidenceReference>,
-}
-
-#[derive(Clone, Serialize)]
 pub struct Metadata {
     pub id: String,
     pub name: String,
     pub sha256: String,
+    pub md5: String,
     pub size: usize,
     pub subject: Option<String>,
     pub sender: Option<String>,
     pub recipient: Option<String>,
     pub date: Option<String>,
     pub message_count: usize,
+    pub format: EvidenceFormat,
 }
 
 pub struct Investigation {
@@ -85,7 +108,7 @@ pub struct Investigation {
     pub delimiters: Vec<MimeDelimiter>,
     pub attachments: Vec<Attachment>,
     pub references: BTreeMap<String, EvidenceReference>,
-    observations: Vec<Finding>,
+    pub(crate) parser_observations: Vec<Observation>,
 }
 
 impl Investigation {
@@ -126,12 +149,14 @@ impl Investigation {
             id: id.into(),
             name: name.into(),
             sha256: parsed.source_sha256,
+            md5: crate::md5_hex(&source),
             size: source.len(),
             subject: field("subject"),
             sender: field("from"),
             recipient: field("to"),
             date: field("date"),
             message_count: parsed.parts.iter().filter(|p| p.start == p.message).count(),
+            format: detect_evidence_format(&source),
         };
         let attachments = parsed
             .attachments
@@ -141,16 +166,7 @@ impl Investigation {
                 info,
             })
             .collect();
-        let observations = parsed
-            .observations
-            .into_iter()
-            .map(|o| Finding {
-                refs: vec![artefacts[format!("{}-{}", o.code, o.source_start).as_str()].clone()],
-                title: o.code,
-                detail: o.message,
-                category: "Structure",
-            })
-            .collect();
+        let parser_observations = parsed.observations;
         let references = index
             .references()
             .map(|r| (r.id.clone(), r.clone()))
@@ -158,86 +174,33 @@ impl Investigation {
         Ok(Self {
             metadata,
             original: source,
-            structured: String::from_utf8(parsed.output).map_err(|_| FormatError::InvalidUtf8)?,
+            // `structured` is a readable derivative. The exact original bytes remain
+            // in `original`; lossy UTF-8 presentation must never be used as evidence.
+            structured: String::from_utf8_lossy(&parsed.output).into_owned(),
             parts: parsed.parts,
             delimiters: parsed.delimiters,
             headers,
             attachments,
-            observations,
+            parser_observations,
             references,
         })
     }
 
-    pub fn analyse(&self) -> Vec<Finding> {
-        let mut findings = self.observations.clone();
-        let mut identities = BTreeMap::<&str, (Vec<&HeaderField>, Vec<&HeaderField>)>::new();
-        for h in self.headers.iter().filter(|h| h.message_header) {
-            if let Some(message) = h.reference.context.message_id.as_deref() {
-                let pair = identities.entry(message).or_default();
-                if h.name.eq_ignore_ascii_case("from") {
-                    pair.0.push(h);
-                }
-                if h.name.eq_ignore_ascii_case("reply-to") {
-                    pair.1.push(h);
-                }
-            }
-            if matches!(
-                h.name.to_ascii_lowercase().as_str(),
-                "authentication-results" | "authentication-results-original" | "received-spf"
-            ) {
-                let failures: Vec<_> = structural_semicolons(&h.value)
-                    .into_iter()
-                    .filter_map(|at| {
-                        let clause = h.value[at + 1..].trim_start();
-                        let (method, result) = clause.split_once('=')?;
-                        let method = method.trim().to_ascii_lowercase();
-                        let result = result
-                            .trim_start()
-                            .split(|c: char| !c.is_ascii_alphanumeric())
-                            .next()?;
-                        (matches!(method.as_str(), "spf" | "dkim" | "dmarc")
-                            && result.eq_ignore_ascii_case("fail"))
-                        .then_some(method)
-                    })
-                    .collect();
-                if !failures.is_empty() {
-                    findings.push(Finding { title:"Reported authentication failure".into(),
-                    detail:format!("The receiving header reports failure for {}. These claims have not been independently verified.", failures.join(", ")),
-                    category:"Authentication", refs:vec![h.reference.clone()] });
-                }
-            }
-        }
-        for (from, replies) in identities.values() {
-            if let ([from], [reply]) = (from.as_slice(), replies.as_slice())
-                && let (Some(sender), Some(destination)) =
-                    (mailbox_domain(&from.value), mailbox_domain(&reply.value))
-                && !sender.eq_ignore_ascii_case(destination)
-            {
-                findings.push(Finding { title:"Reply-To domain mismatch".into(),detail:"The reply destination and claimed sender use different domains. Confirm the destination independently.".into(),category:"Sender Identity",
-                    refs:vec![from.reference.clone(),reply.reference.clone()] });
-            }
-        }
-        findings
+    /// Conservatively extracts reported Received components while retaining
+    /// the exact header occurrence reference. It does not validate the claim.
+    pub fn routing(&self) -> Vec<RoutingHop> {
+        let headers = self
+            .headers
+            .iter()
+            .filter(|header| header.routing())
+            .collect::<Vec<_>>();
+        crate::routing_temporal::parse_received_headers(&headers)
     }
-}
 
-// Deliberately skip complex or multiple mailboxes rather than guessing an identity.
-fn mailbox_domain(value: &str) -> Option<&str> {
-    if value.contains([',', ';', '(', ')']) {
-        return None;
+    pub fn temporal_observations(
+        &self,
+        message_id: &str,
+    ) -> Vec<crate::routing_temporal::TemporalObservation> {
+        crate::routing_temporal::temporal_observations(self, message_id)
     }
-    let value = value.trim();
-    let mailbox = if let Some((_, address)) = value.rsplit_once('<') {
-        address.strip_suffix('>')?
-    } else {
-        value
-    };
-    let (local, domain) = mailbox.split_once('@')?;
-    (!local.is_empty()
-        && !local.contains(char::is_whitespace)
-        && !domain.is_empty()
-        && domain
-            .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-')))
-    .then_some(domain)
 }

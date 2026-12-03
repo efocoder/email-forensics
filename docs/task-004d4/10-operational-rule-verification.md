@@ -1,0 +1,3 @@
+# Operational rule verification
+
+The compiled catalogue remains EF-0001 through EF-0013. This increment adds no rules and changes no rule version or detection behaviour. Existing rule tests continue to cover the analysis registry, explicit states, finding identity, source references, contextual rules, EF-0009/EF-0010 URL behaviour, and Operation False Invoice EF-0012/EF-0013. Finding `supporting_artefacts` now preserve the decoded representation ID/range and original contributing ranges where available. Existing de-duplicated source references remain broad references; occurrence-specific artefacts retain each observation.

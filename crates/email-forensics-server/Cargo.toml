@@ -3,12 +3,15 @@ name = "email-forensics-server"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
+repository = "https://github.com/efocoder/email-forensics"
+authors = ["efocoder"]
+description = "Loopback-only local HTTP service for email forensic analysis"
 
 [dependencies]
 email-forensics-core = {path = "../core"}
 axum = "=0.8.9"
 base64 = "=0.22.1"
-tokio = { version = "=1.54.1", features = ["rt-multi-thread","macros","net","time","signal"] }
+tokio = { version = "=1.54.1", features = ["rt-multi-thread","macros","net","time","signal","io-std","io-util"] }
 uuid = {version = "=1.29.1", features = ["v4"]}
 serde_json = "=1.0.151"
 serde = {version = "=1.0.229", features = ["derive"]}

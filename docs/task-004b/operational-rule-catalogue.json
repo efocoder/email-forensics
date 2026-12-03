@@ -1,0 +1,103 @@
+{
+  "contract_version": 1,
+  "rules": [
+    {
+      "rule_id": "EF-0001",
+      "version": 2,
+      "title": "Reported authentication failure",
+      "category": "authentication",
+      "description": "Identifies explicit SPF, DKIM or DMARC fail outcomes reported in supported authentication headers.",
+      "supported_evidence_scope": [
+        "parsed individual email message",
+        "MBOX-contained parsed message"
+      ],
+      "required_inputs": [
+        "Authentication-Results",
+        "Authentication-Results-Original",
+        "Received-SPF"
+      ],
+      "known_limitations": [
+        "The header report is not independently verified.",
+        "Authentication-Results and Received-SPF parsing is a conservative RFC-style subset, not a complete grammar.",
+        "Results are reported header content, not independent authentication verification."
+      ]
+    },
+    {
+      "rule_id": "EF-0002",
+      "version": 2,
+      "title": "Reply-To domain mismatch",
+      "category": "identity",
+      "description": "Compares one parsed claimed From mailbox with one parsed Reply-To mailbox in the same message using IDNA-normalized domains.",
+      "supported_evidence_scope": [
+        "parsed individual email message",
+        "MBOX-contained parsed message"
+      ],
+      "required_inputs": [
+        "one From header occurrence with one parsed mailbox",
+        "one Reply-To header occurrence with one parsed mailbox"
+      ],
+      "known_limitations": [
+        "Complex or malformed address forms beyond the conservative RFC 5322 subset are not interpreted.",
+        "Comparison uses strict normalized domain equality; no organizational-domain or public-suffix matching is performed.",
+        "Different domains alone do not establish impersonation or malicious intent."
+      ]
+    },
+    {
+      "rule_id": "EF-0003",
+      "version": 1,
+      "title": "From and Return-Path domain discrepancy",
+      "category": "identity",
+      "description": "Reports a strict domain difference between one parsed From mailbox and one non-empty Return-Path mailbox.",
+      "supported_evidence_scope": [
+        "parsed individual email message",
+        "MBOX-contained parsed message"
+      ],
+      "required_inputs": [
+        "one From header with one parsed mailbox",
+        "one non-empty Return-Path header with one parsed mailbox"
+      ],
+      "known_limitations": [
+        "Return-Path is observed message content and is not independently verified SMTP envelope information.",
+        "Differences are common with forwarding, gateways, bounce handling and third-party mail services.",
+        "Only strict normalized domain comparison is used; organizational-domain comparison is unavailable."
+      ]
+    },
+    {
+      "rule_id": "EF-0004",
+      "version": 1,
+      "title": "Reported DMARC From identity discrepancy",
+      "category": "authentication",
+      "description": "Compares a reported DMARC header.from property with the parsed claimed From domain in the same message.",
+      "supported_evidence_scope": [
+        "parsed individual email message",
+        "MBOX-contained parsed message"
+      ],
+      "required_inputs": [
+        "one parsed From mailbox",
+        "reported DMARC header.from property"
+      ],
+      "known_limitations": [
+        "The DMARC identity is an untrusted reported property, not independently verified.",
+        "Only strict IDNA-normalized equality is established; no relaxed organizational-domain comparison is attempted."
+      ]
+    },
+    {
+      "rule_id": "EF-0005",
+      "version": 1,
+      "title": "Conflicting results within one authentication report",
+      "category": "authentication",
+      "description": "Identifies differing reported results for the same mechanism and evaluated identity inside a single Authentication-Results occurrence.",
+      "supported_evidence_scope": [
+        "parsed individual email message",
+        "MBOX-contained parsed message"
+      ],
+      "required_inputs": [
+        "one Authentication-Results occurrence with repeated comparable mechanism results"
+      ],
+      "known_limitations": [
+        "Results across different services, message stages, identities or header occurrences are not compared.",
+        "One reporting header remains untrusted message content."
+      ]
+    }
+  ]
+}

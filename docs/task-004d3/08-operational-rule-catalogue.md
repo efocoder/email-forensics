@@ -1,0 +1,21 @@
+# Operational rules
+
+D.3 preserves EF-0001 through EF-0010 and registers EF-0011 through EF-0013. Total: 13 compiled operational rules.
+
+| Rule | Version | Detection | Applicability/evaluation |
+|---|---:|---|---|
+| EF-0011 Explicit credential submission request | 1 | Action verb + credential object in one supported non-quoted segment, excluding matched warnings | No supported body: not applicable; incomplete decode/scan: insufficient; matched request: triggered; otherwise documented criteria not triggered |
+| EF-0012 Reported payment instruction change with destination | 1 | Change statement + payment request + destination; same-paragraph body relationship or subject/body relationship | Uses typed content relationship; missing/incomplete content is not a negative conclusion |
+| EF-0013 Financial request with verification avoidance | 1 | Payment request + explicitly targeted avoidance instruction within same paragraph | Same message and MIME scope; incomplete scan yields insufficient evidence |
+
+Priorities are investigation routing categories, not maliciousness scores: EF-0011 Medium; EF-0012 and EF-0013 High because an explicit credential/payment action merits prompt investigator review. Observation confidence is high for directly matched text; interpretation confidence remains low for possible fraud/intent. Alternatives and recommendations are rule-specific in executable metadata/finding construction. See catalogue JSON for compiled metadata and limitations.
+
+## Rule-specific application and review
+
+| Rule | Applicability / required evidence | Priority and confidence | Alternatives and recommendation | Test coverage / source precision |
+|---|---|---|---|---|
+| EF-0011 | Supported decoded subject/body and one sentence-like segment with action plus credential object; warning/prohibition and quoted-marker contexts excluded. Missing body is not applicable; incomplete decode/scan is insufficient; match is triggered; supported no-match is not triggered. | Medium priority. Direct text match has high observation confidence; low interpretation confidence because no disclosure/intent is established. | Legitimate password-reset or identity-verification process; instructional material. Verify through established organisational authentication/contact procedures. | Direct code request, warning fixture, multiple negative warnings, static form observation, bounded-segment limit. Source is current MIME reference plus UTF-8 decoded representation range. |
+| EF-0012 | Supported payment-change statement + payment request + reported destination; explicit body change/request/destination must share a paragraph, or subject reports a change and body contains request/destination in that message. Same-message scope only. | High investigative priority for investigator review; high observation confidence for matched text/relationship, low interpretation confidence. | Authorised supplier/accounting update or payment service. Compare with previously authorised instructions and verify independently. | Operation False Invoice, independent body-change fixture, ordinary receipt non-trigger, explicit negative change test. Source refs retain participating observations, but the current header/MIME ref may be shared and is not exact body-byte provenance. |
+| EF-0013 | Supported payment request and targeted verification-avoidance instruction must share a MIME paragraph; relation additionally requires same segment, explicit payment/change cue in the avoidance sentence, or a same-message subject payment-change statement. | High investigative priority for investigator review; strong observation support, low interpretation confidence. | Urgent legitimate transaction, staff unavailability, authorised alternate approval route. Verify payment and contact instructions independently. | Operation False Invoice, independent “verify the change” fixture, unrelated-paragraph and unrelated-sentence non-trigger, quoted request, negated payment prohibition. Both excerpt observations are retained; MIME-level source references can collapse to one unique header reference until D.4. |
+
+Rule evaluation summaries report explicit states from the common engine. Priority is not probability or maliciousness. Supporting excerpts are literal decoded text; recommendations never execute.

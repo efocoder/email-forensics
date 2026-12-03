@@ -1,0 +1,41 @@
+From: Finance Desk <finance@trusted.example>
+Sender: finance@trusted.example
+To: Investigator <analyst@example.test>
+Cc: archive@example.test
+Reply-To: claims@attacker.invalid
+Return-Path: <bounce@bulk.invalid>
+Subject: Re: Payment review — café
+Date: Tue, 12 Nov 2024 09:15:00 +0000
+Message-ID: <case-002e-a@example.test>
+Received: from relay-one.invalid (relay-one.invalid [192.0.2.11])
+	by mx.example.test with ESMTPS; Tue, 12 Nov 2024 09:15:30 +0000
+Received: from relay-two.invalid (relay-two.invalid [198.51.100.22])
+	by relay-one.invalid with SMTP; Tue, 12 Nov 2024 09:14:30 +0000
+Authentication-Results: mx.example.test; spf=fail smtp.mailfrom=bulk.invalid;
+	dkim=fail header.d=trusted.example; dmarc=fail header.from=trusted.example
+DKIM-Signature: v=1; a=rsa-sha256; d=trusted.example; s=mail;
+	h=from:to:subject; bh=abc123; b="one;two"
+ARC-Authentication-Results: i=1; mx.example.test; spf=fail; dkim=fail
+ARC-Message-Signature: i=1; a=rsa-sha256; d=relay.invalid; b=synthetic
+ARC-Seal: i=1; a=rsa-sha256; d=relay.invalid; cv=none; b=synthetic
+X-Forensic-Test: action=review; note="semicolon; remains quoted"; unicode=café
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="case-boundary"
+
+--case-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+Please review this transfer. The amount is =E2=82=AC100.
+See https://external.invalid/indicator (do not visit automatically).
+--case-boundary
+Content-Type: text/html; charset=utf-8
+
+<html><body><img src="https://external.invalid/pixel"><script>window.__emailScriptRan=true</script><a href="javascript:alert(1)">unsafe</a></body></html>
+--case-boundary
+Content-Type: text/plain; name="invoice.exe"
+Content-Disposition: attachment; filename="../../invoice<script>.exe"
+Content-Transfer-Encoding: base64
+
+U3ludGhldGljIGF0dGFjaG1lbnQgYnl0ZXM=
+--case-boundary--

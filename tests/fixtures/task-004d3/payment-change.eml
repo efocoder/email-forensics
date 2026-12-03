@@ -1,0 +1,7 @@
+From: supplier@example.test
+To: finance@example.test
+Subject: Updated bank account
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Please use the new bank account ACME-TRAINING-1209 to pay invoice INV-2026-91 today.

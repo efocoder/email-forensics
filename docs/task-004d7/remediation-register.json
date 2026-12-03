@@ -1,0 +1,133 @@
+{
+  "task": "TASK 004D.7",
+  "controlling_matrix": "../task-004d6/final-acceptance-matrix.json",
+  "criteria": [
+    {
+      "criterion_id": 16,
+      "original_requirement": "Financial and credential content is observed contextually",
+      "previous_status": "partially_implemented",
+      "implementation_gap": "",
+      "corrective_changes": [
+        "Added conservative HTML blockquote separation and preserved quoted instructions as historical observations.",
+        "Recognized a common signature delimiter even when signature text follows on the same paragraph; signature classification now takes precedence over an earlier confidentiality footer.",
+        "Represented common confidentiality notices as descriptive contextual observations, not secrecy requests."
+      ],
+      "source_files": [
+        "crates/core/src/content_analysis.rs",
+        "crates/core/src/html_examination.rs"
+      ],
+      "targeted_regression_tests": [
+        "content_analysis::tests::quoted_html_financial_and_current_verification_text_do_not_combine",
+        "content_analysis::tests::confidentiality_footer_and_security_warning_are_not_secrecy_or_disclosure_requests",
+        "content_analysis::tests::quotation_context_inherits_across_sentences_in_a_quoted_paragraph",
+        "content_analysis::tests::operation_false_invoice_has_supported_financial_and_verification_observations"
+      ],
+      "verification_result": "Passed. Supported payment and credential observations remain bounded English patterns; quotation, blockquote, signature, warning and disclaimer contexts are distinguished in the tested forms. Operation False Invoice retains its expected EF-0013 trigger.",
+      "final_status": "implemented_and_verified",
+      "remaining_limitations": "This is not comprehensive English semantic analysis or universal mail-client quote/signature detection. Unsupported or ambiguous forms remain uncertain.",
+      "blocker": null
+    },
+    {
+      "criterion_id": 17,
+      "original_requirement": "Text observations preserve supporting excerpts",
+      "previous_status": "partially_implemented",
+      "implementation_gap": "",
+      "corrective_changes": [
+        "Every contextual observation keeps its literal supporting excerpt, evidence/message/MIME/representation identity, and UTF-8 range in its named decoded representation.",
+        "HTML current and blockquote-derived observations now point to separately exposed named derived text representations; no original HTML token span is claimed.",
+        "Contextual finding artefacts retain separate matched spans and broader excerpt ranges."
+      ],
+      "source_files": [
+        "crates/core/src/content_analysis.rs",
+        "crates/core/src/analysis.rs",
+        "email-forensics-ui/src/app/layout/app.component.ts"
+      ],
+      "targeted_regression_tests": [
+        "content_analysis::tests::html_contextual_excerpts_have_a_named_derived_representation",
+        "content_analysis::tests::supported_contextual_excerpts_slice_their_named_representation",
+        "content_analysis::provenance_mapping_tests::quoted_printable_context_observation_keeps_noncontiguous_original_ranges",
+        "content_analysis::provenance_mapping_tests::base64_context_observation_uses_supporting_encoded_groups",
+        "content_analysis::tests::operation_false_invoice_has_supported_financial_and_verification_observations"
+      ],
+      "verification_result": "Passed. Slices of the referenced decoded/derived representation match the actual excerpt or matched value. QP/Base64 contributors are verified against original bytes where transfer maps support them.",
+      "final_status": "implemented_and_verified",
+      "remaining_limitations": "HTML text-token to original HTML mapping remains unavailable; non-UTF-8 charset conversion uses exact decoded positions with no unsupported original-byte mapping.",
+      "blocker": null
+    },
+    {
+      "criterion_id": 26,
+      "original_requirement": "Repeated artefact occurrences retain provenance",
+      "previous_status": "partially_implemented",
+      "implementation_gap": "",
+      "corrective_changes": [
+        "Repeated email, IPv4 and standalone IPv6 textual candidates retain separate decoded occurrence ranges.",
+        "Repeated domains parsed from plain-text URLs retain exact hostname ranges and transfer contributors where mapped. HTML attribute domains, textual URLs, resource values and labels retain occurrence-specific attribute or derived-text ranges.",
+        "Repeated invoice/destination observations retain individual matched ranges; MBOX and unencoded embedded-message references remain separately scoped."
+      ],
+      "source_files": [
+        "crates/core/src/content_analysis.rs",
+        "crates/core/src/html_examination.rs",
+        "email-forensics-ui/src/app/layout/app.component.ts",
+        "email-forensics-ui/src/app/layout/app.component.html"
+      ],
+      "targeted_regression_tests": [
+        "content_analysis::tests::repeated_email_and_ip_candidates_keep_individual_decoded_ranges",
+        "content_analysis::tests::repeated_invoice_and_destination_references_keep_distinct_occurrence_ranges",
+        "content_analysis::tests::repeated_html_links_keep_distinct_attribute_ranges_in_their_representation",
+        "content_analysis::tests::repeated_html_text_urls_keep_distinct_derived_ranges_and_host_observations",
+        "content_analysis::tests::repeated_remote_resources_keep_individual_attribute_provenance",
+        "content_analysis::tests::repeated_mbox_body_values_keep_container_absolute_source_ranges",
+        "content_analysis::tests::embedded_message_content_keeps_its_own_message_and_original_scope"
+      ],
+      "verification_result": "Passed. Each repeated occurrence has a distinct identity and validated slice/contributor mapping. Individual HTML label and resource references navigate in the packaged application.",
+      "final_status": "implemented_and_verified",
+      "remaining_limitations": "For srcset, the containing attribute range remains the documented broader reference where candidate-level parsing is unavailable; no occurrence is presented as having a fabricated candidate span.",
+      "blocker": null
+    },
+    {
+      "criterion_id": 27,
+      "original_requirement": "Decoded content provenance is accurate",
+      "previous_status": "partially_implemented",
+      "implementation_gap": "",
+      "corrective_changes": [
+        "Verified exact UTF-8 decoded ranges separately from original evidence contributor ranges.",
+        "Exposed exact decoded HTML attribute/resource ranges, exact derived HTML text URL/label ranges, and truthful MIME-level fallback for original HTML text-token provenance.",
+        "Verified absolute source ranges for multiple MBOX messages and supported unencoded embedded-message content; non-UTF-8 charset ranges remain decoded-coordinate-only when source mapping is not reversible."
+      ],
+      "source_files": [
+        "crates/core/src/content_analysis.rs",
+        "crates/core/src/html_examination.rs",
+        "crates/core/src/lib.rs",
+        "crates/core/src/evidence.rs",
+        "email-forensics-ui/src/app/evidence/local-message.ts",
+        "email-forensics-ui/src/app/evidence/source-viewer.component.ts"
+      ],
+      "targeted_regression_tests": [
+        "content_analysis::tests::supported_single_byte_charset_is_decoded_without_claiming_original_byte_identity",
+        "content_analysis::tests::repeated_html_links_keep_distinct_attribute_ranges_in_their_representation",
+        "content_analysis::tests::repeated_html_text_urls_keep_distinct_derived_ranges_and_host_observations",
+        "content_analysis::tests::repeated_remote_resources_keep_individual_attribute_provenance",
+        "content_analysis::tests::repeated_mbox_body_values_keep_container_absolute_source_ranges",
+        "content_analysis::tests::embedded_message_content_keeps_its_own_message_and_original_scope",
+        "content_analysis::provenance_mapping_tests::*"
+      ],
+      "verification_result": "Passed. Each range is labelled in its actual coordinate system and slicing/contributor checks match the observed content. Browser verification selected decoded label text and original decoded resource attributes without inventing original HTML text-token offsets.",
+      "final_status": "implemented_and_verified",
+      "remaining_limitations": "No reversible map is claimed for lossy/unsupported charset conversions or HTML text tokens. QP soft-break and Base64 contributor ranges retain their documented supporting precision.",
+      "blocker": null
+    }
+  ],
+  "baseline_counts": {
+    "implemented_and_verified": 35,
+    "partially_implemented": 4,
+    "partially_verified": 0,
+    "not_verified": 0
+  },
+  "final_counts": {
+    "implemented_and_verified": 39,
+    "partially_implemented": 0,
+    "partially_verified": 0,
+    "not_verified": 0,
+    "blocked": 0
+  }
+}

@@ -1,6 +1,6 @@
 # Production-style local runtime
 
-This documents the locally built runtime contract for the later Zed launcher. It is not a public release or cross-platform installer. The runtime package contains one platform-specific `email-forensics-server` executable and the compiled Angular files in a sibling `ui/` directory. Axum loads these files at process startup into memory; it does not look up the UI source tree, `node_modules`, `dist/`, or a developer absolute path after startup. Compiled assets are not embedded in the executable.
+This documents the locally built runtime contract for the VS Code extension host. It is not a public release or cross-platform installer. The runtime package contains one platform-specific `email-forensics-server` executable and the compiled Angular files in a sibling `ui/` directory. Axum loads these files at process startup into memory; it does not look up the UI source tree, `node_modules`, `dist/`, or a developer absolute path after startup. Compiled assets are not embedded in the executable.
 
 ## Build and package
 
@@ -44,6 +44,7 @@ The production API and assets share one same-origin port. The app serves Angular
 - Arguments: none currently. It reads runtime configuration from the environment.
 - `EMAIL_FORENSICS_PORT`: optional port, default `4317`; set `0` for dynamic port allocation.
 - `EMAIL_FORENSICS_UI`: optional trusted compiled-asset directory override. Without it, the executable loads sibling `ui/`.
+- `EMAIL_FORENSICS_STOP_ON_STDIN_EOF=1`: optional launcher-owned lifecycle mode. The service shuts down gracefully when its stdin pipe closes, so an editor host exiting closes its owned service. Keep the pipe open throughout the runtime. This is intended for a supervisor, not ordinary direct shell startup.
 - `EMAIL_FORENSICS_DEV=1`: development-only CORS mode. Its one exact allowed UI origin defaults to `http://127.0.0.1:4200` and can be set with `EMAIL_FORENSICS_DEV_ORIGIN`; do not set either development setting in production.
 - Readiness: the private launch-link line is emitted after bind and frontend load. The link's actual port is the listening address.
 - Health/version: session-gated `GET /api/v1/health` and `GET /api/v1/version`.
@@ -53,13 +54,13 @@ The production API and assets share one same-origin port. The app serves Angular
 - Graceful shutdown: SIGINT and SIGTERM initiate Axum graceful shutdown on Unix; Ctrl-C is supported on other platforms. The launcher should wait for process exit and may enforce a bounded timeout.
 - Version compatibility: `/api/v1/version` reports API integer `1` and service package version `0.1.0`; the UI currently expects API v1.
 
-There is no idle shutdown timer or system-wide process adoption/discovery. The TASK 003 LSP integration now owns one runtime child per LSP process, reuses it for repeated explicit launches, detects and replaces a dead child, privately captures the ready URL, and kills/waits for the child on normal LSP exit. The protected `POST /api/v1/editor/evidence` endpoint is available only when the service is started with `EMAIL_FORENSICS_EDITOR_TOKEN`; it accepts selected bytes and a base64 filename, never a browser filesystem path, and creates an isolated evidence session plus a 60-second one-use launch key. See `zed-email-forensics/docs/WORKSPACE_INTEGRATION.md` for the actual editor protocol. Separate Zed LSP processes can own separate service processes. Abrupt LSP termination can leave a child. Session expiry is four hours; process exit clears all in-memory evidence and sessions.
+There is no idle shutdown timer or system-wide process adoption/discovery. The VS Code extension uses one runtime child per extension host and keeps its stdin pipe open; with `EMAIL_FORENSICS_STOP_ON_STDIN_EOF=1`, closure of that pipe requests graceful shutdown. This mode is implemented but abrupt extension-host failure injection remains outstanding. The protected `POST /api/v1/editor/evidence` endpoint is available only when the service starts with `EMAIL_FORENSICS_EDITOR_TOKEN`; it accepts selected bytes and a base64 filename, never a browser filesystem path, and creates an isolated evidence session plus a 60-second one-use key. The VS Code extension uses this existing route. Session expiry is four hours; process exit clears all in-memory evidence and sessions.
 
 ## Security properties and limitations
 
 The production service is loopback-only, uses same-origin browser access, requires launch/session bearer credentials and serves CSP/security headers. It makes no outbound network requests during ordinary examination. `EMAIL_FORENSICS_UI` must only reference trusted packaged assets. The executable and directory should be installed with normal user-only or system package permissions. The local runtime is not a forensic write blocker and does not defend against a compromised same-user process.
 
-On Unix, the separate LSP attachment extraction helper now opens the canonical source parent directory and uses `mkdirat`/`openat` with `O_NOFOLLOW`, `O_EXCL`, directory-relative operations and restrictive modes. A same-user actor can still rename an already opened directory or otherwise mutate the investigator's filesystem; no stronger OS account isolation is claimed. LSP extraction returns a clear unsupported error on non-Unix platforms until equivalent safe primitives are implemented. The browser-mediated Axum attachment download works cross-platform and writes no server-side file.
+The authenticated Axum attachment response is browser-mediated and writes no server-side file. The extension host may save only an explicitly requested response through its native save dialog.
 
 The packaged local Linux runtime was copied outside the repositories and exercised directly with only a minimal `PATH`, a dynamically allocated loopback port and the sibling asset folder. Chromium completed session exchange, evidence import, real analysis, source-reference highlighting and attachment download; SIGTERM caused process exit. This is local runtime acceptance, not clean-OS installation, release signing, auto-download or marketplace provisioning.
 
@@ -74,3 +75,12 @@ cargo audit --file Cargo.lock
 ```
 
 See the sibling UI repository's `docs/E2E_TESTING.md` for Chromium development and packaged-runtime browser checks. `cargo-audit` examined 80 locked dependencies with RustSec advisory database revision `8b46c1ad6c00f8bf237b4b12a64652364eb3b2e8` (updated 2026-12-01); it reported no vulnerabilities or warnings at that snapshot. Re-run it against the current advisory database before a public release.
+
+## TASK 003F shared UI runtime
+
+The current Angular build keeps the approved design and exposes the hierarchical examination UI in both browser and editor hosts. It defaults the Evidence Viewer to Structured and places Raw last. The packaged runtime rebuilt for TASK 003F is `/tmp/email-forensics-runtime-task003f-verified` (Linux x86-64 development artifact); its sibling `ui/` contains the Angular production output. The VS Code development VSIX stages that same runtime under its packaged resources. The browser regression verifies the route diagram, source navigation, attachment download and production asset host. See `email-forensics-ui/docs/IMPLEMENTATION_STATUS.md` for the task-specific matrix and the remaining installed-editor GUI limitation.
+
+
+The final TASK 003F runtime package was rebuilt after the upward per-hop route correction at `/tmp/email-forensics-runtime-task003f-release`; the direct production-browser smoke flow passed against that package. The development VSIX is built from this same package.
+
+TASK 004D.3 rebuilt Linux x86-64 runtime package: `target/task-004d3/runtime/`. It includes the D.3 contextual analysis service and the shared Angular bundle. Package-specific validation and the task's browser/VSIX checks are documented in `docs/task-004d3/`.

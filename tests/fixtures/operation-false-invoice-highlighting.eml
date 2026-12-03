@@ -1,0 +1,32 @@
+Received: from relay.example.net (192.0.2.44) by mx.acity-lab.example with
+ ESMTP; Fri, 20 Nov 2026 10:15:00 +0000
+Return-Path: <bounce@relay.example.net>
+Authentication-Results: mx.acity-lab.example; spf=fail
+ smtp.mailfrom=relay.example.net; dkim=none; dmarc=fail
+ header.from=supplier.example
+From: accounts@supplier.example
+To: finance@acity-lab.example
+Subject: URGENT: updated payment details
+Date: Fri, 20 Nov 2026 10:15:00 +0000
+Message-ID: <fraud-17@example.net>
+Reply-To: payments@relay.example.net
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============8249195844008101617=="
+
+--===============8249195844008101617==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Please pay INV-2026-17 to TRAINING-0099 today. Confirm at https://supplier-pa=
+y.example.net/confirm . Do not call the usual accounts contact.
+
+--===============8249195844008101617==
+Content-Type: application/octet-stream
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="invoice_update.pdf"
+MIME-Version: 1.0
+
+SW52b2ljZSBhbWVuZG1lbnQgKFRSQUlOSU5HIE9OTFkpClJlZmVyZW5jZTogSU5WLTIwMjYtMTcK
+TmV3IGFjY291bnQ6IFRSQUlOSU5HLTAwOTkK
+
+--===============8249195844008101617==--

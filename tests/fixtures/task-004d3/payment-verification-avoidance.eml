@@ -1,0 +1,7 @@
+From: supplier@example.test
+To: finance@example.test
+Subject: Invoice settlement
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Please wire invoice INV-2026-88 to ACME-TRAINING-100 today. Do not call the accounts department to verify the change.

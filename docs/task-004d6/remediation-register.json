@@ -1,0 +1,217 @@
+{
+  "task": "TASK 004D.6",
+  "controlling_acceptance_matrix": "../task-004d5/10-original-task-004d-final-acceptance-matrix.json",
+  "criteria": [
+    {
+      "original_criterion_id": 1,
+      "original_requirement": "Supported decoded bodies are examined accurately",
+      "previous_acceptance_status": "partially_implemented",
+      "actual_implementation_gap_before_d6": "Original-byte mappings for non-UTF-8 charset conversion remain criterion 27 work.",
+      "implementation_changes": [
+        "Removed the global UTF-8 evidence rejection; original evidence bytes remain stored and hashed unchanged.",
+        "Added focused Windows-1252 body decode, invalid UTF-8 replacement, and malformed quoted-printable incomplete-analysis tests."
+      ],
+      "relevant_source_files": [
+        "crates/core/src/lib.rs",
+        "crates/core/src/investigation.rs",
+        "crates/core/src/content_analysis.rs"
+      ],
+      "targeted_regression_tests": [
+        "content_analysis::tests::supported_single_byte_charset_is_decoded_without_claiming_original_byte_identity",
+        "content_analysis::tests::malformed_transfer_and_invalid_utf8_are_explicit_incomplete_evidence"
+      ],
+      "actual_verification_result": "Passed: Windows-1252 text decoded to the expected Unicode string; invalid UTF-8 was marked decoded_with_replacement with a limitation; malformed QP remained undecoded and marked incomplete.",
+      "current_status": "implemented_and_verified",
+      "remaining_limitation": "Original-byte mappings for non-UTF-8 charset conversion remain criterion 27 work.",
+      "environmental_blocker": null
+    },
+    {
+      "original_criterion_id": 5,
+      "original_requirement": "URLs are extracted from supported text/HTML contexts",
+      "previous_acceptance_status": "partially_implemented",
+      "actual_implementation_gap_before_d6": "HTML text-node URLs are extracted but do not yet have original HTML token ranges; srcset candidate selection identifies the containing srcset attribute.",
+      "implementation_changes": [
+        "Added bounded source-tag/attribute location alignment alongside html5ever.",
+        "URL observations from supported HTML attributes now carry the exact decoded HTML attribute-value range when alignment succeeds; repeated occurrences remain separate.",
+        "Plain-text URLs retain extraction-time ranges."
+      ],
+      "relevant_source_files": [
+        "crates/core/src/html_examination.rs",
+        "crates/core/src/content_analysis.rs"
+      ],
+      "targeted_regression_tests": [
+        "html_examination::tests::source_locations_keep_repeated_attribute_occurrences_and_entity_source",
+        "content_analysis::tests::repeated_html_links_keep_distinct_attribute_ranges_in_their_representation",
+        "content_analysis::tests::html_entity_attribute_preserves_raw_and_parser_decoded_url_values",
+        "packaged-runtime browser flow: relative-html-href-range.png"
+      ],
+      "actual_verification_result": "Passed: href/entity, repeated href, form/resource attribute extraction, and browser Body selection for relative href. Ambiguous source-tag sequence fails closed. srcset candidates are labelled as supported by the whole attribute because candidate-level ranges are unavailable.",
+      "current_status": "implemented_and_verified",
+      "remaining_limitation": "HTML text-node URLs do not yet have original HTML token ranges. srcset candidates retain the containing attribute as supporting evidence and are explicitly labelled without an exact candidate range.",
+      "environmental_blocker": null
+    },
+    {
+      "original_criterion_id": 6,
+      "original_requirement": "URL structural components are parsed accurately",
+      "previous_acceptance_status": "partially_implemented",
+      "actual_implementation_gap_before_d6": "Component spans are intentionally absent where normalization or entity decoding makes a source span ambiguous; parsed components remain available.",
+      "implementation_changes": [
+        "Added validated source component spans for absolute plain-text URLs; components are emitted only after comparison with the standards-aware parsed URL.",
+        "Preserved component values and distinctions for parsed URL observations."
+      ],
+      "relevant_source_files": [
+        "crates/core/src/content_analysis.rs"
+      ],
+      "targeted_regression_tests": [
+        "content_analysis::tests::absolute_plain_url_components_have_validated_occurrence_ranges",
+        "content_analysis::tests::decodes_plain_text_and_extracts_urls_offline",
+        "content_analysis::tests::query_fragment_and_scheme_relative_references_resolve_only_from_observed_base"
+      ],
+      "actual_verification_result": "Passed: scheme, userinfo, host, port, path, query and fragment spans sliced to their actual decoded occurrence; relative input produced no invented absolute component spans.",
+      "current_status": "implemented_and_verified",
+      "remaining_limitation": "Component spans are intentionally absent where normalization or entity decoding makes a source span ambiguous; parsed components remain available.",
+      "environmental_blocker": null
+    },
+    {
+      "original_criterion_id": 9,
+      "original_requirement": "Displayed hyperlink and target remain distinct",
+      "previous_acceptance_status": "partially_implemented",
+      "actual_implementation_gap_before_d6": "Displayed text is a parser-derived value with broader HTML-element support precision; exact source token mapping for displayed text remains unavailable.",
+      "implementation_changes": [
+        "Preserved raw HTML href and html5ever-decoded href independently.",
+        "EF-0009 findings now carry separate displayed-text support and href artefacts; href ranges target the decoded HTML representation."
+      ],
+      "relevant_source_files": [
+        "crates/core/src/html_examination.rs",
+        "crates/core/src/content_analysis.rs",
+        "crates/core/src/analysis.rs"
+      ],
+      "targeted_regression_tests": [
+        "content_analysis::tests::extracts_static_html_links_forms_resources_and_never_runs_content",
+        "content_analysis::tests::html_entity_attribute_preserves_raw_and_parser_decoded_url_values",
+        "packaged-runtime browser flow: ef0009-exact-href-evidence.png"
+      ],
+      "actual_verification_result": "Passed: distinct display text and target values were preserved; exact href range selected the actual entity-aware source attribute in packaged Chromium.",
+      "current_status": "implemented_and_verified",
+      "remaining_limitation": "Displayed text is a parser-derived value with broader HTML-element support precision; exact source token mapping for displayed text remains unavailable.",
+      "environmental_blocker": null
+    },
+    {
+      "original_criterion_id": 16,
+      "original_requirement": "Financial and credential content is observed contextually",
+      "previous_acceptance_status": "partially_implemented",
+      "actual_implementation_gap_before_d6": "English contextual role detection remains conservative; common quoted, forwarded, signature, disclaimer and alternative-representation role boundaries are not comprehensive.",
+      "implementation_changes": [
+        "Retained contextual backend analysis; accepted valid non-UTF-8 body decoding for examination.",
+        "Added a regression for a signature-scoped credential security warning that remains a warning and does not produce EF-0011."
+      ],
+      "relevant_source_files": [
+        "crates/core/src/content_analysis.rs",
+        "crates/core/src/analysis.rs"
+      ],
+      "targeted_regression_tests": [
+        "content_analysis::tests::explicit_credential_request_triggers_but_security_warnings_do_not",
+        "content_analysis::tests::supported_contextual_excerpts_slice_their_named_representation",
+        "content_analysis::tests::forwarded_sections_are_retained_as_historical_context_and_do_not_trigger_change_rules"
+      ],
+      "actual_verification_result": "Targeted cases passed.",
+      "current_status": "partially_implemented",
+      "remaining_limitation": "English contextual role detection remains conservative; common quoted, forwarded, signature, disclaimer and alternative-representation role boundaries are not comprehensive.",
+      "environmental_blocker": null
+    },
+    {
+      "original_criterion_id": 17,
+      "original_requirement": "Text observations preserve supporting excerpts",
+      "previous_acceptance_status": "partially_implemented",
+      "actual_implementation_gap_before_d6": "HTML-derived contextual representation is not fully source-navigable; non-UTF-8 conversion and replacement mappings are broader/unavailable.",
+      "implementation_changes": [
+        "Added checks that contextual excerpts and UTF-8 ranges slice their named plain-text representation.",
+        "Transfer-decoded QP and Base64 supporting contributors remain exposed where mapped."
+      ],
+      "relevant_source_files": [
+        "crates/core/src/content_analysis.rs",
+        "crates/core/src/analysis.rs"
+      ],
+      "targeted_regression_tests": [
+        "content_analysis::tests::supported_contextual_excerpts_slice_their_named_representation",
+        "content_analysis::provenance_mapping_tests::quoted_printable_context_observation_keeps_noncontiguous_original_ranges",
+        "content_analysis::provenance_mapping_tests::base64_context_observation_uses_supporting_encoded_groups"
+      ],
+      "actual_verification_result": "Passed for tested plain-text UTF-8, QP and Base64 examples.",
+      "current_status": "partially_implemented",
+      "remaining_limitation": "HTML-derived contextual representation is not fully source-navigable; non-UTF-8 conversion and replacement mappings are broader/unavailable.",
+      "environmental_blocker": null
+    },
+    {
+      "original_criterion_id": 23,
+      "original_requirement": "Findings have actual supporting evidence",
+      "previous_acceptance_status": "partially_implemented",
+      "actual_implementation_gap_before_d6": "Some HTML-derived observation references remain at MIME or derived-structure precision; see criterion 27.",
+      "implementation_changes": [
+        "EF-0009 findings now expose separate displayed-link and href supporting artefacts; href support has the exact decoded HTML attribute range when aligned.",
+        "Existing contextual findings retain per-observation excerpts and representation references."
+      ],
+      "relevant_source_files": [
+        "crates/core/src/analysis.rs",
+        "crates/core/src/content_analysis.rs"
+      ],
+      "targeted_regression_tests": [
+        "content_analysis::tests::extracts_static_html_links_forms_resources_and_never_runs_content",
+        "analysis::tests::analysis_contract_separates_findings_and_emits_explicit_states",
+        "packaged-runtime browser flow: ef0009-exact-href-evidence.png",
+        "Axum actual_http_pipeline_imports_inspects_analyzes_and_resolves_fixture"
+      ],
+      "actual_verification_result": "Passed: EF-0009 finding exposed selectable exact href support and separate displayed-text support; contextual findings retain observation artifacts and source references.",
+      "current_status": "implemented_and_verified",
+      "remaining_limitation": "Some HTML-derived observation references remain at MIME or derived-structure precision; see criterion 27.",
+      "environmental_blocker": null
+    },
+    {
+      "original_criterion_id": 26,
+      "original_requirement": "Repeated artefact occurrences retain provenance",
+      "previous_acceptance_status": "partially_implemented",
+      "actual_implementation_gap_before_d6": "Per-occurrence exact spans are not available for every contextual artefact, HTML text URL, srcset candidate or multiple same-segment financial reference.",
+      "implementation_changes": [
+        "Repeated HTML href occurrences now retain distinct attribute ranges and representation identity.",
+        "Plain-text URL occurrences and their directly extracted host observations retain distinct decoded ranges."
+      ],
+      "relevant_source_files": [
+        "crates/core/src/html_examination.rs",
+        "crates/core/src/content_analysis.rs"
+      ],
+      "targeted_regression_tests": [
+        "content_analysis::tests::repeated_html_links_keep_distinct_attribute_ranges_in_their_representation",
+        "content_analysis::tests::repeated_plain_urls_keep_distinct_decoded_and_encoded_occurrences"
+      ],
+      "actual_verification_result": "Passed for repeated plain URLs and repeated identical HTML href values.",
+      "current_status": "partially_implemented",
+      "remaining_limitation": "Per-occurrence exact spans are not available for every contextual artefact, HTML text URL, srcset candidate or multiple same-segment financial reference.",
+      "environmental_blocker": null
+    },
+    {
+      "original_criterion_id": 27,
+      "original_requirement": "Decoded content provenance is accurate",
+      "previous_acceptance_status": "partially_implemented",
+      "actual_implementation_gap_before_d6": "No full text-token-to-HTML mapping; charset-to-original mapping remains incomplete; MBOX reconstruction/unescaping and embedded-message source mapping remain incomplete.",
+      "implementation_changes": [
+        "Added exact decoded HTML attribute ranges for aligned source tags and exact validated component spans for supported absolute plain-text URLs.",
+        "Non-UTF-8 evidence is now admitted for body decoding; original bytes remain immutable."
+      ],
+      "relevant_source_files": [
+        "crates/core/src/html_examination.rs",
+        "crates/core/src/content_analysis.rs",
+        "crates/core/src/investigation.rs",
+        "crates/core/src/lib.rs"
+      ],
+      "targeted_regression_tests": [
+        "html_examination::tests::source_locations_keep_repeated_attribute_occurrences_and_entity_source",
+        "content_analysis::provenance_mapping_tests::*",
+        "content_analysis::tests::supported_single_byte_charset_is_decoded_without_claiming_original_byte_identity"
+      ],
+      "actual_verification_result": "Passed for direct UTF-8, QP/Base64 transfer contributors, aligned HTML attributes, and tested URL components.",
+      "current_status": "partially_implemented",
+      "remaining_limitation": "No full text-token-to-HTML mapping; charset-to-original mapping remains incomplete; MBOX reconstruction/unescaping and embedded-message source mapping remain incomplete.",
+      "environmental_blocker": null
+    }
+  ]
+}

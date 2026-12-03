@@ -1,0 +1,397 @@
+{
+  "task": "Original TASK 004D",
+  "criteria_count": 39,
+  "decision": "partially_complete",
+  "criteria": [
+    {
+      "criterion": 1,
+      "requirement": "Supported decoded bodies are examined accurately",
+      "status": "partially_implemented",
+      "implementation_source": "content_analysis.rs",
+      "verification": "content_analysis::tests::decodes_plain_text_and_extracts_urls_offline",
+      "limitations": "Non-UTF-8 conversion mapping and malformed transfer handling remain incomplete.",
+      "stage": "D.1-D.4",
+      "remediation": "See limitations and D.4 report; do not treat documentation as functional satisfaction."
+    },
+    {
+      "criterion": 2,
+      "requirement": "HTML examination never executes content",
+      "status": "implemented_and_verified",
+      "implementation_source": "content_analysis.rs; html_examination.rs",
+      "verification": "html_examination tests; runtime no-request smoke",
+      "limitations": "Static tokenizer only.",
+      "stage": "D.1-D.4",
+      "remediation": ""
+    },
+    {
+      "criterion": 3,
+      "requirement": "Examination initiates no external requests",
+      "status": "partially_verified",
+      "implementation_source": "AGENTS.md; packaged runtime tests",
+      "verification": "D.3 runtime smoke; no final D.4 smoke yet",
+      "limitations": "Final packaged runtime must be rerun.",
+      "stage": "D.1-D.4",
+      "remediation": "See limitations and D.4 report; do not treat documentation as functional satisfaction."
+    },
+    {
+      "criterion": 4,
+      "requirement": "Body artefacts preserve message and MIME scope",
+      "status": "implemented_and_verified",
+      "implementation_source": "content_analysis.rs; investigation.rs",
+      "verification": "MBOX scope and contextual tests",
+      "limitations": "Embedded and transformed-container mappings remain limited.",
+      "stage": "D.1-D.4",
+      "remediation": ""
+    },
+    {
+      "criterion": 5,
+      "requirement": "URLs are extracted from supported text/HTML contexts",
+      "status": "partially_implemented",
+      "implementation_source": "content_analysis.rs; html_examination.rs",
+      "verification": "URL extraction tests",
+      "limitations": "Not every resource attribute has exact source span.",
+      "stage": "D.1-D.4",
+      "remediation": "See limitations and D.4 report; do not treat documentation as functional satisfaction."
+    },
+    {
+      "criterion": 6,
+      "requirement": "URL structural components are parsed accurately",
+      "status": "partially_implemented",
+      "implementation_source": "content_analysis.rs",
+      "verification": "URL parser tests",
+      "limitations": "Original component spans are not available.",
+      "stage": "D.1-D.4",
+      "remediation": "See limitations and D.4 report; do not treat documentation as functional satisfaction."
+    },
+    {
+      "criterion": 7,
+      "requirement": "Original and normalised URL representations remain distinct",
+      "status": "implemented_and_verified",
+      "implementation_source": "content_analysis.rs",
+      "verification": "URL tests",
+      "limitations": "Precise source spans remain partial.",
+      "stage": "D.1-D.4",
+      "remediation": ""
+    },
+    {
+      "criterion": 8,
+      "requirement": "Relative URLs resolve only with observed base context",
+      "status": "implemented_and_verified",
+      "implementation_source": "content_analysis.rs",
+      "verification": "relative/base tests",
+      "limitations": "Only first applicable observed base semantics.",
+      "stage": "D.1-D.4",
+      "remediation": ""
+    },
+    {
+      "criterion": 9,
+      "requirement": "Displayed hyperlink and target remain distinct",
+      "status": "partially_implemented",
+      "implementation_source": "content_analysis.rs; analysis.rs",
+      "verification": "EF-0009 tests",
+      "limitations": "Displayed text/href exact source locations unavailable.",
+      "stage": "D.1-D.4",
+      "remediation": "See limitations and D.4 report; do not treat documentation as functional satisfaction."
+    },
+    {
+      "criterion": 10,
+      "requirement": "Meaningful hyperlink discrepancies are identified",
+      "status": "implemented_and_verified",
+      "implementation_source": "analysis.rs EF-0009",
+      "verification": "EF-0009 positive/negative tests",
+      "limitations": "HTML source-range precision partial.",
+      "stage": "D.1-D.4",
+      "remediation": ""
+    },
+    {
+      "criterion": 11,
+      "requirement": "URL user information is separated from destination host",
+      "status": "implemented_and_verified",
+      "implementation_source": "analysis.rs EF-0010",
+      "verification": "EF-0010 tests",
+      "limitations": "Component-level exact source spans unavailable.",
+      "stage": "D.1-D.4",
+      "remediation": ""
+    },
+    {
+      "criterion": 12,
+      "requirement": "Supported domain relationships are represented",
+      "status": "implemented_and_verified",
+      "implementation_source": "domain_analysis.rs",
+      "verification": "PSL and IDNA tests",
+      "limitations": "Grouping does not prove common ownership.",
+      "stage": "D.1-D.4",
+      "remediation": ""
+    },
+    {
+      "criterion": 13,
+      "requirement": "Internationalised domains are appropriately qualified",
+      "status": "partially_implemented",
+      "implementation_source": "domain_analysis.rs",
+      "verification": "IDNA tests",
+      "limitations": "No broad confusable-character comparison.",
+      "stage": "D.1-D.4",
+      "remediation": "See limitations and D.4 report; do not treat documentation as functional satisfaction."
+    },
+    {
+      "criterion": 14,
+      "requirement": "Forms are examined statically",
+      "status": "implemented_and_verified",
+      "implementation_source": "html_examination.rs",
+      "verification": "form extraction/security tests",
+      "limitations": "No actual rendering or DOM association.",
+      "stage": "D.1-D.4",
+      "remediation": ""
+    },
+    {
+      "criterion": 15,
+      "requirement": "Remote resources are examined without loading",
+      "status": "partially_verified",
+      "implementation_source": "html_examination.rs",
+      "verification": "runtime no-request tests from D.3",
+      "limitations": "Final D.4 runtime smoke pending.",
+      "stage": "D.1-D.4",
+      "remediation": "See limitations and D.4 report; do not treat documentation as functional satisfaction."
+    },
+    {
+      "criterion": 16,
+      "requirement": "Financial and credential content is observed contextually",
+      "status": "partially_implemented",
+      "implementation_source": "content_analysis.rs",
+      "verification": "EF-0011\u2013EF-0013 tests",
+      "limitations": "English patterns, charset mapping and roles limited.",
+      "stage": "D.1-D.4",
+      "remediation": "See limitations and D.4 report; do not treat documentation as functional satisfaction."
+    },
+    {
+      "criterion": 17,
+      "requirement": "Text observations preserve supporting excerpts",
+      "status": "partially_implemented",
+      "implementation_source": "content_analysis.rs",
+      "verification": "contextual tests",
+      "limitations": "Exact decoded ranges supported; original ranges only for UTF-8 transfer mappings.",
+      "stage": "D.1-D.4",
+      "remediation": "See limitations and D.4 report; do not treat documentation as functional satisfaction."
+    },
+    {
+      "criterion": 18,
+      "requirement": "Ordinary terms do not automatically establish maliciousness",
+      "status": "implemented_and_verified",
+      "implementation_source": "analysis.rs; content_analysis.rs",
+      "verification": "warning, negation and false-positive tests",
+      "limitations": "Pattern language remains limited.",
+      "stage": "D.1-D.4",
+      "remediation": ""
+    },
+    {
+      "criterion": 19,
+      "requirement": "Supported language and context limitations are documented",
+      "status": "implemented_and_verified",
+      "implementation_source": "docs/task-004d3/",
+      "verification": "D.3 tests",
+      "limitations": "No multilingual claim.",
+      "stage": "D.1-D.4",
+      "remediation": ""
+    },
+    {
+      "criterion": 20,
+      "requirement": "Rules use typed registry and contract",
+      "status": "implemented_and_verified",
+      "implementation_source": "analysis.rs",
+      "verification": "registry parity tests",
+      "limitations": "13 operational rules retained.",
+      "stage": "D.1-D.4",
+      "remediation": ""
+    },
+    {
+      "criterion": 21,
+      "requirement": "Explicit evaluation states are preserved",
+      "status": "implemented_and_verified",
+      "implementation_source": "analysis.rs",
+      "verification": "evaluation state tests",
+      "limitations": "\u2014",
+      "stage": "D.1-D.4",
+      "remediation": ""
+    },
+    {
+      "criterion": 22,
+      "requirement": "Finding identity and order are deterministic",
+      "status": "implemented_and_verified",
+      "implementation_source": "analysis.rs",
+      "verification": "determinism/rule tests",
+      "limitations": "\u2014",
+      "stage": "D.1-D.4",
+      "remediation": ""
+    },
+    {
+      "criterion": 23,
+      "requirement": "Findings have actual supporting evidence",
+      "status": "partially_implemented",
+      "implementation_source": "analysis.rs; content_analysis.rs",
+      "verification": "D.4 mapping tests",
+      "limitations": "HTML and several derived artefacts still use MIME-level refs.",
+      "stage": "D.1-D.4",
+      "remediation": "See limitations and D.4 report; do not treat documentation as functional satisfaction."
+    },
+    {
+      "criterion": 24,
+      "requirement": "Priority and confidence are distinct",
+      "status": "implemented_and_verified",
+      "implementation_source": "analysis.rs",
+      "verification": "rule tests",
+      "limitations": "Qualitative, not calibrated probability.",
+      "stage": "D.1-D.4",
+      "remediation": ""
+    },
+    {
+      "criterion": 25,
+      "requirement": "Alternatives and recommendations are provided",
+      "status": "implemented_and_verified",
+      "implementation_source": "analysis.rs",
+      "verification": "finding contract tests",
+      "limitations": "Investigative, not executed.",
+      "stage": "D.1-D.4",
+      "remediation": ""
+    },
+    {
+      "criterion": 26,
+      "requirement": "Repeated artefact occurrences retain provenance",
+      "status": "partially_implemented",
+      "implementation_source": "content_analysis.rs",
+      "verification": "repeated artefact tests",
+      "limitations": "Not every extraction context has offsets.",
+      "stage": "D.1-D.4",
+      "remediation": "See limitations and D.4 report; do not treat documentation as functional satisfaction."
+    },
+    {
+      "criterion": 27,
+      "requirement": "Decoded content provenance is accurate",
+      "status": "partially_implemented",
+      "implementation_source": "content_analysis.rs; evidence.rs",
+      "verification": "D.4 mapping tests",
+      "limitations": "No full charset/HTML/URL map or raw multi-range navigation.",
+      "stage": "D.1-D.4",
+      "remediation": "See limitations and D.4 report; do not treat documentation as functional satisfaction."
+    },
+    {
+      "criterion": 28,
+      "requirement": "Indicators presents supported artefacts",
+      "status": "partially_implemented",
+      "implementation_source": "email-forensics-ui app.component.html",
+      "verification": "UI tests",
+      "limitations": "Final UI/browser verification pending.",
+      "stage": "D.1-D.4",
+      "remediation": "See limitations and D.4 report; do not treat documentation as functional satisfaction."
+    },
+    {
+      "criterion": 29,
+      "requirement": "Message view remains readable",
+      "status": "partially_verified",
+      "implementation_source": "email-forensics-ui app.component.html",
+      "verification": "UI tests",
+      "limitations": "Final visual screenshot suite pending.",
+      "stage": "D.1-D.4",
+      "remediation": "See limitations and D.4 report; do not treat documentation as functional satisfaction."
+    },
+    {
+      "criterion": 30,
+      "requirement": "Analysis consumes authoritative backend results",
+      "status": "implemented_and_verified",
+      "implementation_source": "analysis.rs; API",
+      "verification": "API integration tests",
+      "limitations": "Angular does not duplicate forensic analysis.",
+      "stage": "D.1-D.4",
+      "remediation": ""
+    },
+    {
+      "criterion": 31,
+      "requirement": "Existing forensic functionality is preserved",
+      "status": "partially_verified",
+      "implementation_source": "all repositories",
+      "verification": "workspace regression suites",
+      "limitations": "Final full package and editor suites pending.",
+      "stage": "D.1-D.4",
+      "remediation": "See limitations and D.4 report; do not treat documentation as functional satisfaction."
+    },
+    {
+      "criterion": 32,
+      "requirement": "Original evidence is unchanged",
+      "status": "partially_verified",
+      "implementation_source": "investigation.rs; fixtures",
+      "verification": "hash tests; D.3 fixture hashes",
+      "limitations": "Final D.4 workflow hash rerun pending.",
+      "stage": "D.1-D.4",
+      "remediation": "See limitations and D.4 report; do not treat documentation as functional satisfaction."
+    },
+    {
+      "criterion": 33,
+      "requirement": "Security controls remain intact",
+      "status": "partially_verified",
+      "implementation_source": "SECURITY.md; server API",
+      "verification": "server security tests",
+      "limitations": "Final packaged smoke/advisories pending.",
+      "stage": "D.1-D.4",
+      "remediation": "See limitations and D.4 report; do not treat documentation as functional satisfaction."
+    },
+    {
+      "criterion": 34,
+      "requirement": "Relevant regression tests pass",
+      "status": "implemented_and_verified",
+      "implementation_source": "Rust/UI suites",
+      "verification": "94 Rust and 24 Angular tests",
+      "limitations": "Final browser/package tests pending.",
+      "stage": "D.1-D.4",
+      "remediation": ""
+    },
+    {
+      "criterion": 35,
+      "requirement": "Operational catalogue matches executable registry",
+      "status": "implemented_and_verified",
+      "implementation_source": "task-004d3/operational-rule-catalogue.json",
+      "verification": "catalogue parity test",
+      "limitations": "No D.4 rule changes.",
+      "stage": "D.1-D.4",
+      "remediation": ""
+    },
+    {
+      "criterion": 36,
+      "requirement": "Required documentation is available",
+      "status": "implemented_and_verified",
+      "implementation_source": "docs/task-004d docs/task-004d2 docs/task-004d3 docs/task-004d4",
+      "verification": "All required D.1-D.4 documentation files and machine-readable matrix exist",
+      "limitations": "Some original functional criteria remain partial and are not satisfied by documentation alone.",
+      "stage": "D.1-D.4",
+      "remediation": "Continue functional remediation listed in criterion matrix."
+    },
+    {
+      "criterion": 37,
+      "requirement": "Runtime and VSIX are available",
+      "status": "not_verified_for_this_increment",
+      "implementation_source": "target/task-004d4/runtime; VSIX",
+      "verification": "not yet rebuilt",
+      "limitations": "Rebuild and inspect artifacts.",
+      "stage": "D.1-D.4",
+      "remediation": "See limitations and D.4 report; do not treat documentation as functional satisfaction."
+    },
+    {
+      "criterion": 38,
+      "requirement": "Outstanding release gates are documented",
+      "status": "implemented_and_verified",
+      "implementation_source": "target/task-004d4/runtime; vscode-email-forensics/email-forensics-0.1.0.vsix",
+      "verification": "Packaged runtime smoke, bridge integration, runtime/dist comparison and unzip -t passed",
+      "limitations": "These packages do not satisfy installed-editor GUI acceptance.",
+      "stage": "D.1-D.4",
+      "remediation": "Complete installed-editor acceptance separately."
+    },
+    {
+      "criterion": 39,
+      "requirement": "Remaining limitations are accurately identified",
+      "status": "implemented_and_verified",
+      "implementation_source": "docs/task-004d4/13-completion-report.md",
+      "verification": "source audit",
+      "limitations": "Original TASK 004D remains partial.",
+      "stage": "D.1-D.4",
+      "remediation": ""
+    }
+  ]
+}

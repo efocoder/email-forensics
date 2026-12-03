@@ -191,7 +191,7 @@ fn nested_multipart_delimiter_positions_map_to_exact_structured_bytes() {
 
 #[test]
 fn suspicious_fixture_delimiter_structured_spans_are_exact() {
-    let fixture = include_str!("../../email-forensics-ui/tests/e2e/fixtures/suspicious.eml");
+    let fixture = include_str!("fixtures/suspicious.eml");
     let source = fixture.replace("\n", "\r\n");
     let formatted = email_forensics::format_email(source.as_bytes()).unwrap();
     assert_eq!(formatted.delimiters.len(), 4);
